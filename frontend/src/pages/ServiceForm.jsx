@@ -1,0 +1,107 @@
+import { useState, useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { createService, getService, updateService } from '../api/services'
+
+const CATEGORIES = ['Otomotif', 'Teknologi', 'Kebersihan', 'Pendidikan', 'Kesehatan', 'Lainnya']
+
+export default function ServiceForm() {
+  const { id } = useParams()
+  const isEdit = !!id
+  const navigate = useNavigate()
+  const [form, setForm] = useState({
+    name: '', description: '', category: 'Teknologi', price: '', duration: 60,
+  })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (isEdit) {
+      getService(id).then((res) => {
+        const s = res.data.data
+        setForm({ name: s.name, description: s.description, category: s.category, price: s.price, duration: s.duration })
+      })
+    }
+  }, [id, isEdit])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const payload = { ...form, price: Number(form.price), duration: Number(form.duration) }
+      if (isEdit) await updateService(id, payload)
+      else await createService(payload)
+      navigate('/dashboard')
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menyimpan jasa')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <button onClick={() => navigate(-1)} className="text-blue-600 text-sm mb-4 hover:underline">
+        ← Kembali
+      </button>
+      <div className="card">
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+          {isEdit ? 'Edit Jasa' : 'Tambah Jasa Baru'}
+        </h1>
+
+        {error && (
+          <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Jasa</label>
+            <input type="text" className="input-field" placeholder="Contoh: Servis AC" value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+            <textarea className="input-field resize-none" rows={3} placeholder="Deskripsikan jasa Anda..."
+              value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
+                <button key={cat} type="button"
+                  onClick={() => setForm({ ...form, category: cat.toLowerCase() })}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                    form.category === cat.toLowerCase()
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'border-gray-300 text-gray-600 hover:border-blue-400'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
+              <input type="number" className="input-field" placeholder="50000" min={0} value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })} required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Durasi (menit)</label>
+              <input type="number" className="input-field" placeholder="60" min={1} value={form.duration}
+                onChange={(e) => setForm({ ...form, duration: e.target.value })} required />
+            </div>
+          </div>
+
+          <button type="submit" disabled={loading} className="btn-primary w-full py-3">
+            {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Jasa'}
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}

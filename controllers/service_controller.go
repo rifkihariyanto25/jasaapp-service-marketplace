@@ -1,0 +1,124 @@
+package controllers
+
+import (
+	"jasaapp/middleware"
+	"jasaapp/services"
+	"jasaapp/utils"
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type ServiceController struct {
+	serviceService services.ServiceService
+}
+
+func NewServiceController(serviceService services.ServiceService) *ServiceController {
+	return &ServiceController{serviceService: serviceService}
+}
+
+func (ctrl *ServiceController) GetAll(c *gin.Context) {
+	category := c.Query("category")
+	serviceList, err := ctrl.serviceService.GetAll(category)
+	if err != nil {
+		utils.InternalServerErrorResponse(c, "Failed to fetch services")
+		return
+	}
+	utils.SuccessResponse(c, "Services retrieved successfully", serviceList)
+}
+
+func (ctrl *ServiceController) GetByID(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.ValidationErrorResponse(c, "Invalid service ID")
+		return
+	}
+
+	service, err := ctrl.serviceService.GetByID(uint(id))
+	if err != nil {
+		utils.NotFoundResponse(c, err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, "Service retrieved successfully", service)
+}
+
+func (ctrl *ServiceController) Create(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	var input services.CreateServiceInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		utils.ValidationErrorResponse(c, err.Error())
+		return
+	}
+
+	service, err := ctrl.serviceService.Create(userID.(uint), input)
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.CreatedResponse(c, "Service created successfully", service)
+}
+
+func (ctrl *ServiceController) Update(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.ValidationErrorResponse(c, "Invalid service ID")
+		return
+	}
+
+	var input services.UpdateServiceInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		utils.ValidationErrorResponse(c, err.Error())
+		return
+	}
+
+	service, err := ctrl.serviceService.Update(uint(id), userID.(uint), input)
+	if err != nil {
+		if err.Error() == "service not found" {
+			utils.NotFoundResponse(c, err.Error())
+			return
+		}
+		utils.ErrorResponse(c, http.StatusForbidden, err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, "Service updated successfully", service)
+}
+
+func (ctrl *ServiceController) Delete(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.ValidationErrorResponse(c, "Invalid service ID")
+		return
+	}
+
+	if err := ctrl.serviceService.Delete(uint(id), userID.(uint)); err != nil {
+		if err.Error() == "service not found" {
+			utils.NotFoundResponse(c, err.Error())
+			return
+		}
+		utils.ErrorResponse(c, http.StatusForbidden, err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, "Service deleted successfully", nil)
+}
