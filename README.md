@@ -89,8 +89,8 @@ jasaapp/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/rifkihariyanto25/Local-Service-Marketplace-Platform.git
-cd Local-Service-Marketplace-Platform
+git clone https://github.com/rifkihariyanto25/jasaapp-service-marketplace.git
+cd jasaapp-service-marketplace
 ```
 
 ### 2. Set up the environment
