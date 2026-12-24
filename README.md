@@ -1,12 +1,12 @@
-# JasaApp — Marketplace Jasa
+# JasaApp: Service Marketplace
 
-Platform marketplace jasa berbasis web yang menghubungkan pengguna dengan penyedia jasa profesional. Dibangun dengan **Golang (Gin + GORM)** sebagai backend dan **React + Vite** sebagai frontend.
+A web-based service marketplace that connects users with professional service providers. Built with **Golang (Gin + GORM)** as the backend and **React + Vite** as the frontend.
 
 ---
 
 ## Tech Stack
 
-| Layer       | Teknologi                    |
+| Layer       | Technology                   |
 | ----------- | ---------------------------- |
 | Backend     | Go, Gin, GORM                |
 | Database    | PostgreSQL                   |
@@ -17,25 +17,25 @@ Platform marketplace jasa berbasis web yang menghubungkan pengguna dengan penyed
 
 ---
 
-## Fitur
+## Features
 
-- **Autentikasi** — Register & Login dengan JWT, role `user` / `provider`
-- **Marketplace Jasa** — Buat, edit, hapus, dan cari jasa berdasarkan kategori
-- **Booking** — Sistem pemesanan dengan pencegahan _double booking_ otomatis
-- **Review** — Rating bintang 1-5 dan komentar (hanya untuk booking selesai)
-- **Pembayaran** — Pencatatan transaksi dengan status `pending / success / failed`
-- **Dashboard** — Halaman terpusat untuk booking, pembayaran, dan jasa
+- **Authentication**: Register and log in with JWT, with `user` / `provider` roles
+- **Service Marketplace**: Create, edit, delete, and search services by category
+- **Booking**: Booking system with automatic _double booking_ prevention
+- **Review**: 1 to 5 star ratings and comments (only for completed bookings)
+- **Payment**: Transaction records with `pending / success / failed` status
+- **Dashboard**: A central page for bookings, payments, and services
 
 ---
 
-## Struktur Project
+## Project Structure
 
 ```
 jasaapp/
 ├── main.go
 ├── .env.example
 ├── config/
-│   ├── database.go        # Koneksi PostgreSQL + AutoMigrate
+│   ├── database.go        # PostgreSQL connection + AutoMigrate
 │   └── env.go             # Load .env file
 ├── models/                # GORM model structs
 │   ├── user.go
@@ -69,31 +69,31 @@ jasaapp/
 └── frontend/              # React + Vite SPA
     ├── src/
     │   ├── api/           # Axios API layer
-    │   ├── components/    # Navbar, ServiceCard, BookingModal, dll
+    │   ├── components/    # Navbar, ServiceCard, BookingModal, etc.
     │   ├── context/       # AuthContext (JWT state)
-    │   ├── pages/         # Home, Login, Register, Dashboard, dll
-    │   └── utils/         # helpers (format rupiah, tanggal, dll)
+    │   ├── pages/         # Home, Login, Register, Dashboard, etc.
+    │   └── utils/         # helpers (rupiah format, dates, etc.)
     └── vite.config.js
 ```
 
 ---
 
-## Instalasi & Menjalankan
+## Installation & Running
 
-### Prasyarat
+### Prerequisites
 
 - Go 1.22+
 - Node.js 18+
 - PostgreSQL 15+
 
-### 1. Clone repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/username/jasaapp.git
-cd jasaapp
+git clone https://github.com/rifkihariyanto25/Local-Service-Marketplace-Platform.git
+cd Local-Service-Marketplace-Platform
 ```
 
-### 2. Setup environment
+### 2. Set up the environment
 
 ```bash
 cp .env.example .env
@@ -115,22 +115,22 @@ DB_SSLMODE=disable
 JWT_SECRET=your_secret_key_min_32_chars
 ```
 
-### 3. Buat database
+### 3. Create the database
 
 ```sql
 CREATE DATABASE jasaapp_db;
 ```
 
-### 4. Jalankan backend
+### 4. Run the backend
 
 ```bash
 go mod tidy
 go run main.go
 ```
 
-Server berjalan di `http://localhost:8080`. Tabel otomatis dibuat via AutoMigrate.
+The server runs at `http://localhost:8080`. Tables are created automatically through AutoMigrate.
 
-### 5. Jalankan frontend
+### 5. Run the frontend
 
 ```bash
 cd frontend
@@ -138,7 +138,7 @@ npm install
 npm run dev
 ```
 
-Frontend berjalan di `http://localhost:5173`
+The frontend runs at `http://localhost:5173`
 
 ---
 
@@ -153,39 +153,39 @@ Frontend berjalan di `http://localhost:5173`
 
 ### Services
 
-| Method | Endpoint               | Auth | Keterangan                    |
-| ------ | ---------------------- | ---- | ----------------------------- |
-| GET    | `/api/v1/services`     | -    | List jasa, query `?category=` |
-| GET    | `/api/v1/services/:id` | -    | Detail jasa                   |
-| POST   | `/api/v1/services`     | JWT  | Buat jasa baru                |
-| PUT    | `/api/v1/services/:id` | JWT  | Edit jasa (owner)             |
-| DELETE | `/api/v1/services/:id` | JWT  | Hapus jasa (owner)            |
+| Method | Endpoint               | Auth | Description                        |
+| ------ | ---------------------- | ---- | ---------------------------------- |
+| GET    | `/api/v1/services`     | -    | List services, query `?category=`  |
+| GET    | `/api/v1/services/:id` | -    | Service details                    |
+| POST   | `/api/v1/services`     | JWT  | Create a service                   |
+| PUT    | `/api/v1/services/:id` | JWT  | Edit a service (owner)             |
+| DELETE | `/api/v1/services/:id` | JWT  | Delete a service (owner)           |
 
 ### Booking
 
-| Method | Endpoint                     | Auth | Keterangan            |
+| Method | Endpoint                     | Auth | Description           |
 | ------ | ---------------------------- | ---- | --------------------- |
-| POST   | `/api/v1/booking`            | JWT  | Buat booking          |
-| GET    | `/api/v1/booking`            | JWT  | List booking saya     |
-| PUT    | `/api/v1/booking/:id/status` | JWT  | Update status booking |
+| POST   | `/api/v1/booking`            | JWT  | Create a booking      |
+| GET    | `/api/v1/booking`            | JWT  | List my bookings      |
+| PUT    | `/api/v1/booking/:id/status` | JWT  | Update booking status |
 
 ### Review
 
-| Method | Endpoint                       | Auth | Keterangan                              |
+| Method | Endpoint                       | Auth | Description                                     |
 | ------ | ------------------------------ | ---- | --------------------------------------- |
-| POST   | `/api/v1/reviews`              | JWT  | Buat review (harus ada booking selesai) |
-| GET    | `/api/v1/services/:id/reviews` | -    | List review + rata-rata rating          |
+| POST   | `/api/v1/reviews`              | JWT  | Create a review (requires a completed booking)  |
+| GET    | `/api/v1/services/:id/reviews` | -    | List reviews + average rating                   |
 
 ### Payment
 
-| Method | Endpoint           | Auth | Keterangan           |
+| Method | Endpoint           | Auth | Description      |
 | ------ | ------------------ | ---- | -------------------- |
-| POST   | `/api/v1/payments` | JWT  | Buat pembayaran      |
-| GET    | `/api/v1/payments` | JWT  | List pembayaran saya |
+| POST   | `/api/v1/payments` | JWT  | Create a payment |
+| GET    | `/api/v1/payments` | JWT  | List my payments |
 
 ---
 
-## Contoh Request
+## Request Examples
 
 ### Register
 
@@ -208,7 +208,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
   -d '{"email": "budi@email.com", "password": "rahasia123"}'
 ```
 
-### Buat Jasa (dengan token)
+### Create a Service (with token)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/services \
@@ -223,7 +223,7 @@ curl -X POST http://localhost:8080/api/v1/services \
   }'
 ```
 
-### Buat Booking
+### Create a Booking
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/booking \
@@ -239,16 +239,16 @@ curl -X POST http://localhost:8080/api/v1/booking \
 
 ---
 
-## Halaman Frontend
+## Frontend Pages
 
-| Halaman     | URL                  | Akses       |
+| Page           | URL                  | Access      |
 | ----------- | -------------------- | ----------- |
-| Beranda     | `/`                  | Public      |
+| Home           | `/`                  | Public      |
 | Login       | `/login`             | Public      |
 | Register    | `/register`          | Public      |
-| Detail Jasa | `/services/:id`      | Public      |
-| Tambah Jasa | `/services/create`   | JWT         |
-| Edit Jasa   | `/services/:id/edit` | JWT (owner) |
+| Service Detail | `/services/:id`      | Public      |
+| Add Service    | `/services/create`   | JWT         |
+| Edit Service   | `/services/:id/edit` | JWT (owner) |
 | Dashboard   | `/dashboard`         | JWT         |
 
 ---
@@ -265,7 +265,7 @@ payments       → id, booking_id, amount, status, payment_method
 
 ---
 
-## Arsitektur
+## Architecture
 
 ```
 Request → Router (Gin)
@@ -285,19 +285,19 @@ Request → Router (Gin)
 
 ## Environment Variables
 
-| Variable      | Deskripsi         | Default      |
+| Variable      | Description       | Default      |
 | ------------- | ----------------- | ------------ |
-| `PORT`        | Port server       | `8080`       |
-| `DB_HOST`     | Host database     | `localhost`  |
-| `DB_PORT`     | Port database     | `5432`       |
-| `DB_USER`     | Username database | `postgres`   |
-| `DB_PASSWORD` | Password database | -            |
-| `DB_NAME`     | Nama database     | `jasaapp_db` |
+| `PORT`        | Server port       | `8080`       |
+| `DB_HOST`     | Database host     | `localhost`  |
+| `DB_PORT`     | Database port     | `5432`       |
+| `DB_USER`     | Database username | `postgres`   |
+| `DB_PASSWORD` | Database password | -            |
+| `DB_NAME`     | Database name     | `jasaapp_db` |
 | `DB_SSLMODE`  | SSL mode          | `disable`    |
-| `JWT_SECRET`  | Secret key JWT    | -            |
+| `JWT_SECRET`  | JWT secret key    | -            |
 
 ---
 
 ## License
 
-MIT License — bebas digunakan dan dimodifikasi.
+MIT License. Free to use and modify.
