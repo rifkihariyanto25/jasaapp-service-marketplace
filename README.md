@@ -300,4 +300,4 @@ Request → Router (Gin)
 
 ## License
 
-MIT License. Free to use and modify.
+[MIT License](LICENSE). Copyright (c) 2026 Rifki Aditya Hariyanto. Keep this copyright notice when you copy or reuse the code.
