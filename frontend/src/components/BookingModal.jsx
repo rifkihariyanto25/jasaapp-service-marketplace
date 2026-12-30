@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { createBooking } from '../api/bookings'
+import { todayWIB } from '../utils/helpers'
 
 export default function BookingModal({ service, onClose, onSuccess }) {
   const [form, setForm] = useState({
     booking_date: '',
     booking_time: '',
-    duration: service.duration,
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -15,7 +15,7 @@ export default function BookingModal({ service, onClose, onSuccess }) {
     setLoading(true)
     setError('')
     try {
-      await createBooking({ ...form, service_id: service.id, duration: Number(form.duration) })
+      await createBooking({ ...form, service_id: service.id })
       onSuccess()
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal membuat booking')
@@ -40,14 +40,14 @@ export default function BookingModal({ service, onClose, onSuccess }) {
             <input
               type="date"
               className="input-field"
-              min={new Date().toISOString().split('T')[0]}
+              min={todayWIB()}
               value={form.booking_date}
               onChange={(e) => setForm({ ...form, booking_date: e.target.value })}
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Jam Mulai</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Jam Mulai (WIB)</label>
             <input
               type="time"
               className="input-field"
@@ -56,18 +56,11 @@ export default function BookingModal({ service, onClose, onSuccess }) {
               required
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Durasi (menit)</label>
-            <input
-              type="number"
-              className="input-field"
-              min={30}
-              value={form.duration}
-              onChange={(e) => setForm({ ...form, duration: e.target.value })}
-              required
-            />
-          </div>
           <div className="bg-blue-50 rounded-lg p-3 text-sm text-blue-700">
+            <div className="flex justify-between mb-1">
+              <span>Durasi</span>
+              <span className="font-semibold">{service.duration} menit</span>
+            </div>
             <div className="flex justify-between">
               <span>Harga per sesi</span>
               <span className="font-semibold">Rp {Number(service.price).toLocaleString('id-ID')}</span>

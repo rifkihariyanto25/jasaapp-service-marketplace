@@ -4,9 +4,11 @@ import { useAuth } from "../context/AuthContext";
 import { getMyBookings, updateBookingStatus } from "../api/bookings";
 import { getMyPayments, createPayment } from "../api/payments";
 import { createReview } from "../api/reviews";
+import IncomingBookings from "../components/IncomingBookings";
+import MyServices from "../components/MyServices";
 import { formatRupiah, formatDate, statusColor } from "../utils/helpers";
 
-const TABS = ["Booking Saya", "Pembayaran", "Jasa Saya"];
+const TABS = ["Booking Saya", "Pembayaran", "Pesanan Masuk", "Jasa Saya"];
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -37,23 +39,20 @@ export default function Dashboard() {
     if (!confirm("Batalkan booking ini?")) return;
     try {
       await updateBookingStatus(id, "cancelled");
-      setBookings((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, status: "cancelled" } : b)),
-      );
+      await loadData();
     } catch (err) {
       alert(err.response?.data?.message || "Gagal membatalkan");
     }
   };
 
-  const handlePayment = async (bookingId, amount) => {
+  const handlePayment = async (bookingId) => {
     try {
       await createPayment({
         booking_id: bookingId,
-        amount: Number(amount),
         payment_method: "transfer bank",
       });
       await loadData();
-      alert("Pembayaran berhasil dibuat!");
+      alert("Pembayaran tercatat, menunggu konfirmasi penyedia.");
     } catch (err) {
       alert(err.response?.data?.message || "Gagal membuat pembayaran");
     }
@@ -72,7 +71,12 @@ export default function Dashboard() {
     }
   };
 
-  const paidBookingIds = new Set(payments.map((p) => p.booking_id));
+  const canPay = (b) =>
+    ["confirmed", "completed"].includes(b.status) &&
+    (!b.payment || b.payment.status === "failed");
+  const canCancel = (b) =>
+    ["pending", "confirmed"].includes(b.status) &&
+    b.payment?.status !== "success";
   const visibleTabs = user?.role === "provider" ? TABS : TABS.slice(0, 2);
 
   return (
@@ -122,7 +126,7 @@ export default function Dashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 rounded-xl p-1 mb-6 w-fit">
+      <div className="flex flex-wrap gap-1 bg-gray-100 rounded-xl p-1 mb-6 w-fit">
         {visibleTabs.map((t, i) => (
           <button
             key={t}
@@ -172,14 +176,17 @@ export default function Dashboard() {
                           📅 {formatDate(b.booking_date)} · ⏰ {b.booking_time}{" "}
                           · ⏱ {b.duration} menit
                         </p>
-                        {b.service?.price && (
-                          <p className="text-sm font-medium text-blue-600 mt-1">
-                            {formatRupiah(b.service.price)}
+                        <p className="text-sm font-medium text-blue-600 mt-1">
+                          {formatRupiah(b.price || b.service?.price)}
+                        </p>
+                        {b.status === "pending" && (
+                          <p className="text-sm text-gray-500 mt-1">
+                            Menunggu diterima penyedia
                           </p>
                         )}
                       </div>
                       <div className="flex flex-col gap-2 ml-4">
-                        {b.status === "pending" && (
+                        {canCancel(b) && (
                           <button
                             onClick={() => handleCancelBooking(b.id)}
                             className="btn-danger text-xs py-1.5 px-3"
@@ -187,17 +194,14 @@ export default function Dashboard() {
                             Batalkan
                           </button>
                         )}
-                        {b.status === "pending" &&
-                          !paidBookingIds.has(b.id) && (
-                            <button
-                              onClick={() =>
-                                handlePayment(b.id, b.service?.price || 0)
-                              }
-                              className="btn-primary text-xs py-1.5 px-3"
-                            >
-                              Bayar
-                            </button>
-                          )}
+                        {canPay(b) && (
+                          <button
+                            onClick={() => handlePayment(b.id)}
+                            className="btn-primary text-xs py-1.5 px-3"
+                          >
+                            Bayar
+                          </button>
+                        )}
                         {b.status === "completed" && (
                           <button
                             onClick={() => handleReview(b)}
@@ -250,32 +254,9 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Tab Provider Services */}
-          {tab === 2 && user?.role === "provider" && (
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="font-semibold text-gray-800">Jasa Saya</h2>
-                <Link
-                  to="/services/create"
-                  className="btn-primary text-sm py-1.5"
-                >
-                  + Tambah Jasa
-                </Link>
-              </div>
-              <div className="text-center py-16 text-gray-400">
-                <div className="text-4xl mb-3">🔧</div>
-                <p>
-                  Kelola jasa dari halaman utama atau{" "}
-                  <Link
-                    to="/services/create"
-                    className="text-blue-600 hover:underline"
-                  >
-                    tambah jasa baru
-                  </Link>
-                </p>
-              </div>
-            </div>
-          )}
+          {/* Tab khusus penyedia */}
+          {tab === 2 && user?.role === "provider" && <IncomingBookings />}
+          {tab === 3 && user?.role === "provider" && <MyServices />}
         </>
       )}
     </div>

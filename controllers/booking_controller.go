@@ -56,6 +56,22 @@ func (ctrl *BookingController) GetMyBookings(c *gin.Context) {
 	utils.SuccessResponse(c, "Bookings retrieved successfully", bookings)
 }
 
+func (ctrl *BookingController) GetIncoming(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	bookings, err := ctrl.bookingService.GetByProvider(userID.(uint))
+	if err != nil {
+		utils.InternalServerErrorResponse(c, "Failed to fetch bookings")
+		return
+	}
+
+	utils.SuccessResponse(c, "Bookings retrieved successfully", bookings)
+}
+
 func (ctrl *BookingController) UpdateStatus(c *gin.Context) {
 	userID, exists := c.Get(middleware.UserIDKey)
 	if !exists {

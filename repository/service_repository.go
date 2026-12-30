@@ -1,10 +1,14 @@
 package repository
 
 import (
+	"errors"
 	"jasaapp/models"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
+
+var ErrServiceHasActiveBookings = errors.New("jasa masih punya pesanan aktif, selesaikan atau tolak dulu")
 
 type ServiceRepository interface {
 	Create(service *models.Service) error
@@ -48,7 +52,7 @@ func (r *serviceRepository) FindByID(id uint) (*models.Service, error) {
 
 func (r *serviceRepository) FindByUserID(userID uint) ([]models.Service, error) {
 	var services []models.Service
-	err := r.db.Where("user_id = ?", userID).Find(&services).Error
+	err := r.db.Where("user_id = ?", userID).Order("created_at DESC").Find(&services).Error
 	return services, err
 }
 
@@ -57,12 +61,21 @@ func (r *serviceRepository) Update(service *models.Service) error {
 }
 
 func (r *serviceRepository) Delete(id uint, userID uint) error {
-	result := r.db.Where("id = ? AND user_id = ?", id, userID).Delete(&models.Service{})
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return gorm.ErrRecordNotFound
-	}
-	return nil
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		var service models.Service
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("user_id = ?", userID).First(&service, id).Error; err != nil {
+			return err
+		}
+		var active int64
+		if err := tx.Model(&models.Booking{}).
+			Where("service_id = ? AND status IN ?", id, models.ActiveBookingStatuses).
+			Count(&active).Error; err != nil {
+			return err
+		}
+		if active > 0 {
+			return ErrServiceHasActiveBookings
+		}
+		return tx.Delete(&service).Error
+	})
 }

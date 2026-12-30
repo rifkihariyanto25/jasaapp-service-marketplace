@@ -26,6 +26,7 @@ type UpdateServiceInput struct {
 type ServiceService interface {
 	Create(userID uint, input CreateServiceInput) (*models.Service, error)
 	GetAll(category string) ([]models.Service, error)
+	GetByUser(userID uint) ([]models.Service, error)
 	GetByID(id uint) (*models.Service, error)
 	Update(id uint, userID uint, input UpdateServiceInput) (*models.Service, error)
 	Delete(id uint, userID uint) error
@@ -57,6 +58,10 @@ func (s *serviceService) Create(userID uint, input CreateServiceInput) (*models.
 
 func (s *serviceService) GetAll(category string) ([]models.Service, error) {
 	return s.serviceRepo.FindAll(category)
+}
+
+func (s *serviceService) GetByUser(userID uint) ([]models.Service, error) {
+	return s.serviceRepo.FindByUserID(userID)
 }
 
 func (s *serviceService) GetByID(id uint) (*models.Service, error) {

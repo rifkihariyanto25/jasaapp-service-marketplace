@@ -159,7 +159,8 @@ The frontend runs at `http://localhost:5173`
 | GET    | `/api/v1/services/:id` | -    | Service details                    |
 | POST   | `/api/v1/services`     | JWT  | Create a service                   |
 | PUT    | `/api/v1/services/:id` | JWT  | Edit a service (owner)             |
-| DELETE | `/api/v1/services/:id` | JWT  | Delete a service (owner)           |
+| DELETE | `/api/v1/services/:id` | JWT  | Delete a service (owner, no active bookings) |
+| GET    | `/api/v1/user/services` | JWT | List my services                   |
 
 ### Booking
 
@@ -167,7 +168,8 @@ The frontend runs at `http://localhost:5173`
 | ------ | ---------------------------- | ---- | --------------------- |
 | POST   | `/api/v1/booking`            | JWT  | Create a booking      |
 | GET    | `/api/v1/booking`            | JWT  | List my bookings      |
-| PUT    | `/api/v1/booking/:id/status` | JWT  | Update booking status |
+| GET    | `/api/v1/booking/incoming`   | JWT  | List bookings on my services (provider) |
+| PUT    | `/api/v1/booking/:id/status` | JWT  | Customer: `cancelled`. Provider: `confirmed`, `completed`, `cancelled` |
 
 ### Review
 
@@ -180,8 +182,9 @@ The frontend runs at `http://localhost:5173`
 
 | Method | Endpoint           | Auth | Description      |
 | ------ | ------------------ | ---- | -------------------- |
-| POST   | `/api/v1/payments` | JWT  | Create a payment |
+| POST   | `/api/v1/payments` | JWT  | Pay a confirmed booking. The amount comes from the booked price |
 | GET    | `/api/v1/payments` | JWT  | List my payments |
+| PUT    | `/api/v1/payments/:id/status` | JWT | Provider marks a payment `success` or `failed` |
 
 ---
 
@@ -232,10 +235,11 @@ curl -X POST http://localhost:8080/api/v1/booking \
   -d '{
     "service_id": 1,
     "booking_date": "2026-03-20",
-    "booking_time": "09:00",
-    "duration": 90
+    "booking_time": "09:00"
   }'
 ```
+
+Times are in WIB (UTC+7). The duration and price are taken from the service.
 
 ---
 
@@ -258,7 +262,7 @@ curl -X POST http://localhost:8080/api/v1/booking \
 ```
 users          → id, name, email, password, role, created_at
 services       → id, user_id, name, description, category, price, duration
-bookings       → id, user_id, service_id, booking_date, booking_time, duration, status
+bookings       → id, user_id, service_id, booking_date, booking_time, duration, price, status
 reviews        → id, user_id, service_id, rating (1-5), comment
 payments       → id, booking_id, amount, status, payment_method
 ```

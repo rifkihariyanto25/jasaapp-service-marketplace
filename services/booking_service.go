@@ -4,16 +4,16 @@ import (
 	"errors"
 	"jasaapp/models"
 	"jasaapp/repository"
-	"strconv"
-	"strings"
+	"jasaapp/utils"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 type CreateBookingInput struct {
 	ServiceID   uint   `json:"service_id" binding:"required"`
 	BookingDate string `json:"booking_date" binding:"required"` // format: YYYY-MM-DD
-	BookingTime string `json:"booking_time" binding:"required"` // format: HH:MM
-	Duration    int    `json:"duration" binding:"required,gt=0"`
+	BookingTime string `json:"booking_time" binding:"required"` // format: HH:MM (WIB)
 }
 
 type UpdateBookingStatusInput struct {
@@ -23,122 +23,124 @@ type UpdateBookingStatusInput struct {
 type BookingService interface {
 	Create(userID uint, input CreateBookingInput) (*models.Booking, error)
 	GetByUser(userID uint) ([]models.Booking, error)
+	GetByProvider(providerID uint) ([]models.Booking, error)
 	UpdateStatus(id uint, userID uint, input UpdateBookingStatusInput) (*models.Booking, error)
 }
 
 type bookingService struct {
 	bookingRepo repository.BookingRepository
-	serviceRepo repository.ServiceRepository
 }
 
-func NewBookingService(bookingRepo repository.BookingRepository, serviceRepo repository.ServiceRepository) BookingService {
-	return &bookingService{
-		bookingRepo: bookingRepo,
-		serviceRepo: serviceRepo,
-	}
-}
-
-func timeStringToMinutes(t string) (int, error) {
-	parts := strings.Split(t, ":")
-	if len(parts) != 2 {
-		return 0, errors.New("invalid time format, use HH:MM")
-	}
-	hours, err := strconv.Atoi(parts[0])
-	if err != nil || hours < 0 || hours > 23 {
-		return 0, errors.New("invalid hours in time")
-	}
-	minutes, err := strconv.Atoi(parts[1])
-	if err != nil || minutes < 0 || minutes > 59 {
-		return 0, errors.New("invalid minutes in time")
-	}
-	return hours*60 + minutes, nil
-}
-
-func hasTimeOverlap(start1, duration1, start2, duration2 int) bool {
-	end1 := start1 + duration1
-	end2 := start2 + duration2
-	return start1 < end2 && start2 < end1
+func NewBookingService(bookingRepo repository.BookingRepository) BookingService {
+	return &bookingService{bookingRepo: bookingRepo}
 }
 
 func (s *bookingService) Create(userID uint, input CreateBookingInput) (*models.Booking, error) {
-	// Validate time format
-	if _, err := timeStringToMinutes(input.BookingTime); err != nil {
-		return nil, err
+	if !utils.IsValidTime(input.BookingTime) {
+		return nil, errors.New("format jam tidak valid, gunakan HH:MM")
 	}
-
-	// Parse booking date
 	bookingDate, err := time.Parse("2006-01-02", input.BookingDate)
 	if err != nil {
-		return nil, errors.New("invalid date format, use YYYY-MM-DD")
+		return nil, errors.New("format tanggal tidak valid, gunakan YYYY-MM-DD")
 	}
-
-	// Pastikan booking tidak di masa lalu
-	if bookingDate.Before(time.Now().Truncate(24 * time.Hour)) {
-		return nil, errors.New("booking date cannot be in the past")
-	}
-
-	// Cek apakah service ada
-	service, err := s.serviceRepo.FindByID(input.ServiceID)
-	if err != nil {
-		return nil, errors.New("service not found")
-	}
-
-	// Cek double booking: ambil semua booking aktif pada service & tanggal yg sama
-	existingBookings, err := s.bookingRepo.FindByServiceAndDate(input.ServiceID, bookingDate)
-	if err != nil {
-		return nil, errors.New("failed to check existing bookings")
-	}
-
-	newStart, _ := timeStringToMinutes(input.BookingTime)
-	for _, existing := range existingBookings {
-		existStart, err := timeStringToMinutes(existing.BookingTime)
-		if err != nil {
-			continue
-		}
-		if hasTimeOverlap(newStart, input.Duration, existStart, existing.Duration) {
-			return nil, errors.New("double booking detected: time slot is already taken for this service")
-		}
-	}
-
-	// Gunakan durasi dari service jika tidak disertakan, abaikan jika input.Duration ada
-	_ = service // service dipakai untuk validasi keberadaan
 
 	booking := &models.Booking{
 		UserID:      userID,
 		ServiceID:   input.ServiceID,
 		BookingDate: bookingDate,
 		BookingTime: input.BookingTime,
-		Duration:    input.Duration,
 		Status:      models.BookingStatusPending,
 	}
-
-	if err := s.bookingRepo.Create(booking); err != nil {
-		return nil, errors.New("failed to create booking")
+	if booking.Start().Before(time.Now()) {
+		return nil, errors.New("jadwal yang dipilih sudah lewat")
 	}
 
-	return booking, nil
+	errTaken := errors.New("jadwal ini sudah dipesan, pilih jam lain")
+	errOwn := errors.New("tidak bisa memesan jasa sendiri")
+	err = s.bookingRepo.WithServiceLocked(input.ServiceID, func(repo repository.BookingRepository, service *models.Service) error {
+		if service.UserID == userID {
+			return errOwn
+		}
+		booking.Duration = service.Duration
+		booking.Price = service.Price
+
+		existing, err := repo.FindActiveNear(booking)
+		if err != nil {
+			return err
+		}
+		for i := range existing {
+			if booking.Overlaps(&existing[i]) {
+				return errTaken
+			}
+		}
+		return repo.Create(booking)
+	})
+	switch {
+	case err == nil:
+		return booking, nil
+	case errors.Is(err, errTaken), errors.Is(err, errOwn):
+		return nil, err
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		return nil, errors.New("jasa tidak ditemukan")
+	default:
+		return nil, errors.New("gagal membuat booking")
+	}
 }
 
 func (s *bookingService) GetByUser(userID uint) ([]models.Booking, error) {
 	return s.bookingRepo.FindByUserID(userID)
 }
 
+func (s *bookingService) GetByProvider(providerID uint) ([]models.Booking, error) {
+	return s.bookingRepo.FindByProviderID(providerID)
+}
+
+// canChangeStatus: pelanggan hanya bisa membatalkan, penyedia yang menerima dan menyelesaikan.
+// Status completed dan cancelled bersifat akhir.
+func canChangeStatus(byProvider bool, from, to models.BookingStatus) bool {
+	switch to {
+	case models.BookingStatusConfirmed:
+		return byProvider && from == models.BookingStatusPending
+	case models.BookingStatusCompleted:
+		return byProvider && from == models.BookingStatusConfirmed
+	case models.BookingStatusCancelled:
+		return from == models.BookingStatusPending || from == models.BookingStatusConfirmed
+	}
+	return false
+}
+
 func (s *bookingService) UpdateStatus(id uint, userID uint, input UpdateBookingStatusInput) (*models.Booking, error) {
-	validStatuses := map[string]models.BookingStatus{
-		"pending":   models.BookingStatusPending,
-		"confirmed": models.BookingStatusConfirmed,
-		"completed": models.BookingStatusCompleted,
-		"cancelled": models.BookingStatusCancelled,
-	}
+	status := models.BookingStatus(input.Status)
+	errNotFound := errors.New("booking tidak ditemukan")
+	errNotAllowed := errors.New("status booking tidak bisa diubah ke pilihan ini")
+	errPaid := errors.New("booking yang sudah lunas tidak bisa dibatalkan")
 
-	status, ok := validStatuses[input.Status]
-	if !ok {
-		return nil, errors.New("invalid status value")
+	err := s.bookingRepo.WithBookingLocked(id, func(repo repository.BookingRepository, booking *models.Booking) error {
+		byProvider := booking.Service.UserID == userID
+		if !byProvider && booking.UserID != userID {
+			return errNotFound
+		}
+		if !canChangeStatus(byProvider, booking.Status, status) {
+			return errNotAllowed
+		}
+		if status == models.BookingStatusCancelled {
+			if booking.Payment != nil && booking.Payment.Status == models.PaymentStatusSuccess {
+				return errPaid
+			}
+			if err := repo.FailPendingPayment(id); err != nil {
+				return err
+			}
+		}
+		return repo.UpdateStatus(id, status)
+	})
+	switch {
+	case err == nil:
+		return s.bookingRepo.FindByID(id)
+	case errors.Is(err, errNotFound), errors.Is(err, gorm.ErrRecordNotFound):
+		return nil, errNotFound
+	case errors.Is(err, errNotAllowed), errors.Is(err, errPaid):
+		return nil, err
+	default:
+		return nil, errors.New("gagal mengubah status booking")
 	}
-
-	if err := s.bookingRepo.UpdateStatus(id, userID, status); err != nil {
-		return nil, errors.New("booking not found or unauthorized")
-	}
-
-	return s.bookingRepo.FindByID(id)
 }

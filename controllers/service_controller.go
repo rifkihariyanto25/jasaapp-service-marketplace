@@ -1,7 +1,9 @@
 package controllers
 
 import (
+	"errors"
 	"jasaapp/middleware"
+	"jasaapp/repository"
 	"jasaapp/services"
 	"jasaapp/utils"
 	"net/http"
@@ -21,6 +23,21 @@ func NewServiceController(serviceService services.ServiceService) *ServiceContro
 func (ctrl *ServiceController) GetAll(c *gin.Context) {
 	category := c.Query("category")
 	serviceList, err := ctrl.serviceService.GetAll(category)
+	if err != nil {
+		utils.InternalServerErrorResponse(c, "Failed to fetch services")
+		return
+	}
+	utils.SuccessResponse(c, "Services retrieved successfully", serviceList)
+}
+
+func (ctrl *ServiceController) GetMine(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	serviceList, err := ctrl.serviceService.GetByUser(userID.(uint))
 	if err != nil {
 		utils.InternalServerErrorResponse(c, "Failed to fetch services")
 		return
@@ -114,6 +131,10 @@ func (ctrl *ServiceController) Delete(c *gin.Context) {
 	if err := ctrl.serviceService.Delete(uint(id), userID.(uint)); err != nil {
 		if err.Error() == "service not found" {
 			utils.NotFoundResponse(c, err.Error())
+			return
+		}
+		if errors.Is(err, repository.ErrServiceHasActiveBookings) {
+			utils.ErrorResponse(c, http.StatusConflict, err.Error())
 			return
 		}
 		utils.ErrorResponse(c, http.StatusForbidden, err.Error())

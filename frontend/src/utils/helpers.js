@@ -6,6 +6,10 @@ export const formatDate = (dateStr) =>
     day: 'numeric', month: 'long', year: 'numeric'
   })
 
+// Format sv-SE menghasilkan YYYY-MM-DD, sesuai atribut min pada input tanggal
+export const todayWIB = () =>
+  new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' })
+
 export const statusColor = (status) => {
   const map = {
     pending:   'bg-yellow-100 text-yellow-700',

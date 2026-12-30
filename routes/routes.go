@@ -33,7 +33,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	// Inisiasi service
 	userSvc := services.NewUserService(userRepo)
 	serviceSvc := services.NewServiceService(serviceRepo)
-	bookingSvc := services.NewBookingService(bookingRepo, serviceRepo)
+	bookingSvc := services.NewBookingService(bookingRepo)
 
 	// Inisiasi controller
 	authCtrl := controllers.NewAuthController(userSvc)
@@ -72,6 +72,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	user.Use(middleware.AuthMiddleware())
 	{
 		user.GET("/profile", userCtrl.GetProfile)
+		user.GET("/services", serviceCtrl.GetMine)
 	}
 
 	// === Booking Routes (protected) ===
@@ -80,6 +81,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	{
 		booking.POST("", bookingCtrl.Create)
 		booking.GET("", bookingCtrl.GetMyBookings)
+		booking.GET("/incoming", bookingCtrl.GetIncoming)
 		booking.PUT("/:id/status", bookingCtrl.UpdateStatus)
 	}
 
@@ -96,6 +98,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	{
 		payments.POST("", paymentCtrl.Create)
 		payments.GET("", paymentCtrl.GetMyPayments)
+		payments.PUT("/:id/status", paymentCtrl.UpdateStatus)
 	}
 
 	return r
