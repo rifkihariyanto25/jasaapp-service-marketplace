@@ -82,11 +82,11 @@ func (s *userService) Register(input RegisterInput) (*AuthResponse, error) {
 func (s *userService) Login(input LoginInput) (*AuthResponse, error) {
 	user, err := s.userRepo.FindByEmail(input.Email)
 	if err != nil {
-		return nil, errors.New("invalid email or password")
+		return nil, errors.New("email atau kata sandi salah")
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(input.Password)); err != nil {
-		return nil, errors.New("invalid email or password")
+		return nil, errors.New("email atau kata sandi salah")
 	}
 
 	token, err := utils.GenerateToken(user.ID, user.Email, string(user.Role))

@@ -12,11 +12,11 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 globally
+// Handle 401 globally, except wrong credentials on the login form
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && err.config.url !== "/auth/login") {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       window.location.href = "/login";
