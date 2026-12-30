@@ -37,7 +37,7 @@ export default function BookingModal({ service, onClose, onSuccess }) {
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div role="alert" className="bg-red-50 text-red-600 text-sm p-3 rounded-lg">{error}</div>
+            <div role="alert" className="bg-red-50 text-red-700 text-sm p-3 rounded-lg">{error}</div>
           )}
           <div>
             <label htmlFor="booking-date" className="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>

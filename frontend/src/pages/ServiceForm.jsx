@@ -56,7 +56,7 @@ export default function ServiceForm() {
         </h1>
 
         {error && (
-          <div role="alert" className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
+          <div role="alert" className="bg-red-50 text-red-700 text-sm p-3 rounded-lg mb-4">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -78,7 +78,7 @@ export default function ServiceForm() {
               {CATEGORIES.map((cat) => (
                 <button key={cat} type="button" aria-pressed={form.category === cat.toLowerCase()}
                   onClick={() => setForm({ ...form, category: cat.toLowerCase() })}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                  className={`px-4 min-h-[44px] rounded-full text-sm font-medium border transition-colors ${
                     form.category === cat.toLowerCase()
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'border-gray-300 text-gray-600 hover:border-blue-400'

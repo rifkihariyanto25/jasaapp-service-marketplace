@@ -14,7 +14,7 @@ export default function SlotPicker({ serviceId, date, value, onChange }) {
   }, [serviceId, date])
 
   let content
-  if (error) content = <p className="text-sm text-red-600">{error}</p>
+  if (error) content = <p className="text-sm text-red-700">{error}</p>
   else if (!slots) content = <p className="text-sm text-gray-500">Memuat jadwal...</p>
   else if (slots.length === 0) content = <p className="text-sm text-gray-600">Tutup di tanggal ini. Pilih tanggal lain.</p>
   else content = (

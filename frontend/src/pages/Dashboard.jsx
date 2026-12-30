@@ -132,10 +132,10 @@ export default function Dashboard() {
             key={t}
             aria-pressed={tab === i}
             onClick={() => setTab(i)}
-            className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`px-5 min-h-[44px] rounded-lg text-sm font-medium transition-all ${
               tab === i
                 ? "bg-white shadow text-blue-600"
-                : "text-gray-500 hover:text-gray-700"
+                : "text-gray-600 hover:text-gray-800"
             }`}
           >
             {t}
@@ -144,18 +144,18 @@ export default function Dashboard() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-400">Memuat data...</div>
+        <div className="text-center py-12 text-gray-500">Memuat data...</div>
       ) : (
         <>
           {/* Tab Bookings */}
           {tab === 0 && (
             <div className="space-y-4">
               {bookings.length === 0 ? (
-                <div className="text-center py-16 text-gray-400">
+                <div className="text-center py-16 text-gray-500">
                   <div className="text-4xl mb-3">📋</div>
                   <p>
                     Belum ada booking.{" "}
-                    <Link to="/" className="text-blue-600 hover:underline">
+                    <Link to="/" className="text-blue-600 underline">
                       Cari jasa
                     </Link>
                   </p>
@@ -163,7 +163,7 @@ export default function Dashboard() {
               ) : (
                 bookings.map((b) => (
                   <div key={b.id} className="card">
-                    <div className="flex items-start justify-between">
+                    <div className="sm:flex sm:items-start sm:justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h2 className="font-semibold text-gray-800">
@@ -186,11 +186,11 @@ export default function Dashboard() {
                           </p>
                         )}
                       </div>
-                      <div className="flex flex-col gap-2 ml-4">
+                      <div className="flex flex-wrap gap-2 mt-4 empty:hidden sm:flex-col sm:mt-0 sm:ml-4">
                         {canCancel(b) && (
                           <button
                             onClick={() => handleCancelBooking(b.id)}
-                            className="btn-danger text-xs py-1.5 px-3"
+                            className="btn-danger text-sm"
                           >
                             Batalkan
                           </button>
@@ -198,7 +198,7 @@ export default function Dashboard() {
                         {canPay(b) && (
                           <button
                             onClick={() => handlePayment(b.id)}
-                            className="btn-primary text-xs py-1.5 px-3"
+                            className="btn-primary text-sm"
                           >
                             Bayar
                           </button>
@@ -206,7 +206,7 @@ export default function Dashboard() {
                         {b.status === "completed" && (
                           <button
                             onClick={() => handleReview(b)}
-                            className="btn-secondary text-xs py-1.5 px-3"
+                            className="btn-secondary text-sm"
                           >
                             Review
                           </button>
@@ -223,7 +223,7 @@ export default function Dashboard() {
           {tab === 1 && (
             <div className="space-y-4">
               {payments.length === 0 ? (
-                <div className="text-center py-16 text-gray-400">
+                <div className="text-center py-16 text-gray-500">
                   <div className="text-4xl mb-3">💳</div>
                   <p>Belum ada pembayaran</p>
                 </div>

@@ -33,10 +33,10 @@ export default function ServiceDetail() {
   }, [id])
 
   if (loading) return (
-    <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-400">Memuat...</div>
+    <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Memuat...</div>
   )
   if (!service) return (
-    <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-400">Jasa tidak ditemukan</div>
+    <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Jasa tidak ditemukan</div>
   )
 
   const handleBookingSuccess = () => {
@@ -59,7 +59,7 @@ export default function ServiceDetail() {
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold text-blue-600">{formatRupiah(service.price)}</div>
-            <div className="text-sm text-gray-400">/{service.duration} menit</div>
+            <div className="text-sm text-gray-500">/{service.duration} menit</div>
           </div>
         </div>
         <p className="text-gray-700 leading-relaxed mb-6">{service.description}</p>
@@ -98,12 +98,12 @@ export default function ServiceDetail() {
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-yellow-500 text-xl">★</span>
             <span className="font-bold">{Number(reviews.avg_rating).toFixed(1)}</span>
-            <span className="text-gray-400 text-sm">({reviews.total_reviews} ulasan)</span>
+            <span className="text-gray-500 text-sm">({reviews.total_reviews} ulasan)</span>
           </div>
         </div>
 
         {reviews.reviews?.length === 0 ? (
-          <p className="text-gray-400 text-sm text-center py-6">Belum ada ulasan</p>
+          <p className="text-gray-500 text-sm text-center py-6">Belum ada ulasan</p>
         ) : (
           <div className="space-y-4">
             {reviews.reviews?.map((r) => (
@@ -117,7 +117,7 @@ export default function ServiceDetail() {
                   </div>
                 </div>
                 <p className="text-gray-600 text-sm">{r.comment}</p>
-                <span className="text-gray-400 text-xs">{formatDate(r.created_at)}</span>
+                <span className="text-gray-500 text-xs">{formatDate(r.created_at)}</span>
               </div>
             ))}
           </div>

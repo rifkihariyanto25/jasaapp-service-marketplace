@@ -60,7 +60,7 @@ export default function Home() {
             key={cat}
             aria-pressed={category === cat}
             onClick={() => setCategory(cat)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            className={`px-4 min-h-[44px] rounded-full text-sm font-medium transition-colors ${
               category === cat
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -84,7 +84,7 @@ export default function Home() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="text-center py-20 text-gray-500">
           <div className="text-5xl mb-4">🔍</div>
           <p className="text-lg">Tidak ada jasa ditemukan</p>
         </div>

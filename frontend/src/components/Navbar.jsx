@@ -37,14 +37,14 @@ export default function Navbar() {
               <span className={`badge hidden md:inline-flex ${user?.role === 'provider' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                 {user?.role}
               </span>
-              <button onClick={handleLogout} className="btn-secondary text-sm py-1.5">
+              <button onClick={handleLogout} className="btn-secondary text-sm">
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-secondary text-sm py-1.5">Masuk</Link>
-              <Link to="/register" className="btn-primary text-sm py-1.5">Daftar</Link>
+              <Link to="/login" className="btn-secondary text-sm">Masuk</Link>
+              <Link to="/register" className="btn-primary text-sm">Daftar</Link>
             </>
           )}
         </div>

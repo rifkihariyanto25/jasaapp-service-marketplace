@@ -33,7 +33,7 @@ export default function Register() {
           <h1 className="text-3xl font-bold text-blue-600">JasaApp</h1>
           <p className="text-gray-500 mt-2">Buat akun baru</p>
         </div>
-        {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+        {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-lg mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
@@ -62,7 +62,7 @@ export default function Register() {
                 </button>
               ))}
             </div>
-            <p className="text-xs text-gray-400 mt-1">{form.role === 'provider' ? 'Anda bisa menawarkan jasa' : 'Anda bisa memesan jasa'}</p>
+            <p className="text-xs text-gray-500 mt-1">{form.role === 'provider' ? 'Anda bisa menawarkan jasa' : 'Anda bisa memesan jasa'}</p>
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 mt-2">
             {loading ? 'Memproses...' : 'Daftar'}

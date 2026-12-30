@@ -37,7 +37,7 @@ export default function IncomingBookings() {
   };
 
   if (error)
-    return <div className="text-center py-12 text-red-600">{error}</div>;
+    return <div className="text-center py-12 text-red-700">{error}</div>;
   if (!bookings)
     return (
       <div className="text-center py-12 text-gray-500">Memuat pesanan...</div>

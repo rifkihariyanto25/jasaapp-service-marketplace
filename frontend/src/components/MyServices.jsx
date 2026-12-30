@@ -27,12 +27,12 @@ export default function MyServices() {
     <div>
       <div className="flex justify-between items-center mb-4">
         <h2 className="font-semibold text-gray-800">Jasa Saya</h2>
-        <Link to="/services/create" className="btn-primary text-sm py-1.5">
+        <Link to="/services/create" className="btn-primary text-sm">
           + Tambah Jasa
         </Link>
       </div>
       {error ? (
-        <div className="text-center py-12 text-red-600">{error}</div>
+        <div className="text-center py-12 text-red-700">{error}</div>
       ) : !services ? (
         <div className="text-center py-12 text-gray-500">Memuat jasa...</div>
       ) : services.length === 0 ? (
