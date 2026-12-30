@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { roleLabel } from '../utils/helpers'
 
 export default function Navbar() {
   const { user, isAuthenticated, logoutCtx } = useAuth()
@@ -35,10 +36,10 @@ export default function Navbar() {
                 Halo, <span className="font-medium text-gray-700">{user?.name}</span>
               </span>
               <span className={`badge hidden md:inline-flex ${user?.role === 'provider' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                {user?.role}
+                {roleLabel(user?.role)}
               </span>
               <button onClick={handleLogout} className="btn-secondary text-sm">
-                Logout
+                Keluar
               </button>
             </>
           ) : (

@@ -68,7 +68,7 @@ export default function ServiceForm() {
 
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-            <textarea id="description" className="input-field resize-none" rows={3} placeholder="Deskripsikan jasa Anda..."
+            <textarea id="description" className="input-field resize-none" rows={3} placeholder="Apa saja yang termasuk dalam jasa ini?"
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
 

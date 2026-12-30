@@ -5,7 +5,7 @@ import {
   updateBookingDuration,
 } from "../api/bookings";
 import { updatePaymentStatus } from "../api/payments";
-import { formatRupiah, formatDate, statusColor } from "../utils/helpers";
+import { formatRupiah, formatDate, statusColor, statusLabel } from "../utils/helpers";
 
 export default function IncomingBookings() {
   const [bookings, setBookings] = useState(null);
@@ -59,7 +59,7 @@ export default function IncomingBookings() {
             <div className="flex items-center gap-2 mb-1">
               <h2 className="font-semibold text-gray-800">{b.service?.name}</h2>
               <span className={`badge ${statusColor(b.status)}`}>
-                {b.status}
+                {statusLabel(b.status)}
               </span>
             </div>
             <p className="text-sm text-gray-700">
@@ -107,7 +107,7 @@ export default function IncomingBookings() {
               <p className="text-sm text-gray-500 mt-1">
                 Pembayaran:{" "}
                 <span className={`badge ${statusColor(b.payment.status)}`}>
-                  {b.payment.status}
+                  {statusLabel(b.payment.status)}
                 </span>
               </p>
             )}

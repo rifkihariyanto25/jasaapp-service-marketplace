@@ -16,6 +16,19 @@ export const DAYS = [
   [5, 'Jumat'], [6, 'Sabtu'], [0, 'Minggu'],
 ]
 
+const STATUS_LABELS = {
+  pending: 'Menunggu',
+  confirmed: 'Diterima',
+  completed: 'Selesai',
+  cancelled: 'Dibatalkan',
+  success: 'Lunas',
+  failed: 'Gagal',
+}
+
+export const statusLabel = (status) => STATUS_LABELS[status] ?? status
+
+export const roleLabel = (role) => (role === 'provider' ? 'Penyedia' : 'Pengguna')
+
 export const statusColor = (status) => {
   const map = {
     pending:   'bg-yellow-100 text-yellow-700',

@@ -31,7 +31,7 @@ export default function Login() {
       <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-blue-600">JasaApp</h1>
-          <p className="text-gray-500 mt-2">Masuk ke akun Anda</p>
+          <p className="text-gray-500 mt-2">Masuk ke akunmu</p>
         </div>
         {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-lg mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -24,8 +24,8 @@ export default function ServiceCard({ service }) {
         <h2 className="font-semibold text-gray-800 mb-1 text-lg">{service.name}</h2>
         <p className="text-gray-500 text-sm line-clamp-2 flex-1">{service.description}</p>
         <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
-          <span>⏱ {service.duration} menit</span>
-          <span>👤 {service.user?.name ?? 'Provider'}</span>
+          <span>{service.duration} menit</span>
+          <span>oleh {service.user?.name ?? 'Penyedia'}</span>
         </div>
       </div>
     </Link>

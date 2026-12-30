@@ -36,10 +36,10 @@ export default function Home() {
       {/* Hero */}
       <div className="text-center mb-10">
         <h1 className="text-4xl font-bold text-gray-900 mb-3">
-          Temukan Jasa Terbaik
+          Cari dan pesan jasa
         </h1>
         <p className="text-gray-500 text-lg max-w-xl mx-auto">
-          Ribuan penyedia jasa profesional siap membantu kebutuhan Anda
+          Pilih jasanya, lihat jam yang masih kosong, lalu pesan.
         </p>
         <div className="mt-6 max-w-lg mx-auto">
           <input
@@ -85,7 +85,6 @@ export default function Home() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
-          <div className="text-5xl mb-4">🔍</div>
           <p className="text-lg">Tidak ada jasa ditemukan</p>
         </div>
       ) : (

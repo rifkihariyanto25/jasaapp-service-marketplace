@@ -79,7 +79,7 @@ export default function ServiceDetail() {
 
         {bookingSuccess ? (
           <div role="status" className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-lg text-center">
-            ✅ Booking berhasil dibuat! Cek dashboard untuk detail.
+            Booking berhasil dibuat. Lihat detailnya di Dashboard.
           </div>
         ) : (
           <button

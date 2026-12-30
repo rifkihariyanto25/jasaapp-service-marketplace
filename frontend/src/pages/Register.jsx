@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
+import { roleLabel } from '../utils/helpers'
 
 export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'user' })
@@ -37,7 +38,7 @@ export default function Register() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-            <input id="name" autoComplete="name" type="text" className="input-field" placeholder="Nama Anda"
+            <input id="name" autoComplete="name" type="text" className="input-field" placeholder="Nama kamu"
               value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </div>
           <div>
@@ -58,11 +59,11 @@ export default function Register() {
                   className={`border-2 rounded-lg p-3 text-sm font-medium transition-all ${
                     form.role === r ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                   }`}>
-                  {r === 'user' ? '🙋 Pengguna' : '🔧 Provider'}
+                  {roleLabel(r)}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-gray-500 mt-1">{form.role === 'provider' ? 'Anda bisa menawarkan jasa' : 'Anda bisa memesan jasa'}</p>
+            <p className="text-xs text-gray-500 mt-1">{form.role === 'provider' ? 'Kamu bisa menawarkan jasa' : 'Kamu bisa memesan jasa'}</p>
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 mt-2">
             {loading ? 'Memproses...' : 'Daftar'}

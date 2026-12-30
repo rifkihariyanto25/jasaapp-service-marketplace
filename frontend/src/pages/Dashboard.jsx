@@ -6,7 +6,13 @@ import { getMyPayments, createPayment } from "../api/payments";
 import IncomingBookings from "../components/IncomingBookings";
 import MyServices from "../components/MyServices";
 import ReviewModal from "../components/ReviewModal";
-import { formatRupiah, formatDate, statusColor } from "../utils/helpers";
+import {
+  formatRupiah,
+  formatDate,
+  roleLabel,
+  statusColor,
+  statusLabel,
+} from "../utils/helpers";
 
 const TABS = ["Booking Saya", "Pembayaran", "Pesanan Masuk", "Jasa Saya"];
 
@@ -78,7 +84,7 @@ export default function Dashboard() {
           <span
             className={`badge ml-2 ${user?.role === "provider" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}
           >
-            {user?.role}
+            {roleLabel(user?.role)}
           </span>
         </p>
       </div>
@@ -92,7 +98,7 @@ export default function Dashboard() {
             color: "text-blue-600",
           },
           {
-            label: "Pending",
+            label: "Menunggu",
             value: bookings.filter((b) => b.status === "pending").length,
             color: "text-yellow-600",
           },
@@ -150,7 +156,6 @@ export default function Dashboard() {
             <div className="space-y-4">
               {bookings.length === 0 ? (
                 <div className="text-center py-16 text-gray-500">
-                  <div className="text-4xl mb-3">📋</div>
                   <p>
                     Belum ada booking.{" "}
                     <Link to="/" className="text-blue-600 underline">
@@ -168,12 +173,12 @@ export default function Dashboard() {
                             {b.service?.name || "Jasa #" + b.service_id}
                           </h2>
                           <span className={`badge ${statusColor(b.status)}`}>
-                            {b.status}
+                            {statusLabel(b.status)}
                           </span>
                         </div>
                         <p className="text-sm text-gray-500">
-                          📅 {formatDate(b.booking_date)} · ⏰ {b.booking_time}{" "}
-                          · ⏱ sekitar {b.duration} menit
+                          {formatDate(b.booking_date)}, {b.booking_time} WIB,
+                          sekitar {b.duration} menit
                         </p>
                         <p className="text-sm font-medium text-blue-600 mt-1">
                           {formatRupiah(b.price || b.service?.price)}
@@ -225,7 +230,6 @@ export default function Dashboard() {
             <div className="space-y-4">
               {payments.length === 0 ? (
                 <div className="text-center py-16 text-gray-500">
-                  <div className="text-4xl mb-3">💳</div>
                   <p>Belum ada pembayaran</p>
                 </div>
               ) : (
@@ -239,7 +243,7 @@ export default function Dashboard() {
                         Booking #{p.booking_id}
                       </p>
                       <p className="text-sm text-gray-500">
-                        {p.payment_method} · {formatDate(p.created_at)}
+                        {p.payment_method}, {formatDate(p.created_at)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -247,7 +251,7 @@ export default function Dashboard() {
                         {formatRupiah(p.amount)}
                       </p>
                       <span className={`badge ${statusColor(p.status)}`}>
-                        {p.status}
+                        {statusLabel(p.status)}
                       </span>
                     </div>
                   </div>
