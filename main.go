@@ -3,12 +3,16 @@ package main
 import (
 	"jasaapp/config"
 	"jasaapp/routes"
+	"jasaapp/utils"
 	"log"
 )
 
 func main() {
 	// Load environment variables
 	config.LoadEnv()
+	if err := utils.CheckJWTSecret(config.GetEnv("JWT_SECRET", "")); err != nil {
+		log.Fatal(err)
+	}
 
 	// Connect to database
 	db := config.ConnectDB()

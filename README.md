@@ -112,8 +112,10 @@ DB_PASSWORD=your_password
 DB_NAME=jasaapp_db
 DB_SSLMODE=disable
 
-JWT_SECRET=your_secret_key_min_32_chars
+JWT_SECRET=
 ```
+
+The server does not start without a `JWT_SECRET` of at least 32 characters. Generate one with `openssl rand -hex 32`.
 
 ### 3. Create the database
 
@@ -303,7 +305,7 @@ Request → Router (Gin)
 | `DB_PASSWORD` | Database password | -            |
 | `DB_NAME`     | Database name     | `jasaapp_db` |
 | `DB_SSLMODE`  | SSL mode          | `disable`    |
-| `JWT_SECRET`  | JWT secret key    | -            |
+| `JWT_SECRET`  | JWT secret key, at least 32 characters (required) | -            |
 
 ---
 
