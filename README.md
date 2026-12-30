@@ -104,6 +104,7 @@ Edit `.env`:
 ```env
 APP_ENV=development
 PORT=8080
+TRUSTED_PROXIES=127.0.0.1,::1
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -152,6 +153,8 @@ The frontend runs at `http://localhost:5173`
 | ------ | ----------------------- | ---- | ----------------------------- |
 | POST   | `/api/v1/auth/register` | -    | `name, email, password, role` |
 | POST   | `/api/v1/auth/login`    | -    | `email, password`             |
+
+Login allows 5 failed attempts per IP and email every 15 minutes, then answers `429` with a `Retry-After` header.
 
 ### Services
 
@@ -299,6 +302,7 @@ Request → Router (Gin)
 | Variable      | Description       | Default      |
 | ------------- | ----------------- | ------------ |
 | `PORT`        | Server port       | `8080`       |
+| `TRUSTED_PROXIES` | IPs or CIDRs of the reverse proxy, comma separated | `127.0.0.1,::1` |
 | `DB_HOST`     | Database host     | `localhost`  |
 | `DB_PORT`     | Database port     | `5432`       |
 | `DB_USER`     | Database username | `postgres`   |

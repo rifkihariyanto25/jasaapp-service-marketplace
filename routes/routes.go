@@ -1,11 +1,14 @@
 package routes
 
 import (
+	"jasaapp/config"
 	"jasaapp/controllers"
 	"jasaapp/middleware"
 	"jasaapp/models"
 	"jasaapp/repository"
 	"jasaapp/services"
+	"log"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -13,6 +16,12 @@ import (
 
 func SetupRoutes(db *gorm.DB) *gin.Engine {
 	r := gin.Default()
+
+	// Alamat IP dari X-Forwarded-For hanya dipercaya bila datang dari proxy ini, supaya batas login tidak bisa diakali
+	proxies := strings.Split(config.GetEnv("TRUSTED_PROXIES", "127.0.0.1,::1"), ",")
+	if err := r.SetTrustedProxies(proxies); err != nil {
+		log.Fatal("TRUSTED_PROXIES tidak valid: ", err)
+	}
 
 	// CORS middleware sederhana
 	r.Use(func(c *gin.Context) {
