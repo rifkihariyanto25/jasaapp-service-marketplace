@@ -33,7 +33,7 @@ func (r *serviceRepository) Create(service *models.Service) error {
 
 func (r *serviceRepository) FindAll(category string) ([]models.Service, error) {
 	var services []models.Service
-	query := r.db.Preload("User")
+	query := r.db.Preload("User", models.PublicProfile)
 	if category != "" {
 		query = query.Where("category = ?", category)
 	}
@@ -43,7 +43,7 @@ func (r *serviceRepository) FindAll(category string) ([]models.Service, error) {
 
 func (r *serviceRepository) FindByID(id uint) (*models.Service, error) {
 	var service models.Service
-	err := r.db.Preload("User").First(&service, id).Error
+	err := r.db.Preload("User", models.PublicProfile).First(&service, id).Error
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (r *serviceRepository) FindByUserID(userID uint) ([]models.Service, error) 
 }
 
 func (r *serviceRepository) Update(service *models.Service) error {
-	return r.db.Save(service).Error
+	return r.db.Omit("User").Save(service).Error
 }
 
 func (r *serviceRepository) Delete(id uint, userID uint) error {

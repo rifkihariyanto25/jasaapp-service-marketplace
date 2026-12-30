@@ -76,7 +76,7 @@ func (ctrl *ReviewController) Create(c *gin.Context) {
 		return
 	}
 
-	ctrl.db.Preload("User").First(&review, review.ID)
+	ctrl.db.Preload("User", models.PublicProfile).First(&review, review.ID)
 	utils.CreatedResponse(c, "Review created successfully", review)
 }
 
@@ -88,7 +88,7 @@ func (ctrl *ReviewController) GetByService(c *gin.Context) {
 	}
 
 	var reviews []models.Review
-	if err := ctrl.db.Preload("User").
+	if err := ctrl.db.Preload("User", models.PublicProfile).
 		Where("service_id = ?", serviceID).
 		Order("created_at DESC").
 		Find(&reviews).Error; err != nil {
