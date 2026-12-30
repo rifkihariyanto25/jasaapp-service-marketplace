@@ -304,4 +304,4 @@ Request → Router (Gin)
 
 ## License
 
-[MIT License](LICENSE). Copyright (c) 2026 Rifki Aditya Hariyanto. Keep this copyright notice when you copy or reuse the code.
+[MIT License](LICENSE). Copyright (c) 2026 Rifki Aditya Hariyanto and Muhamad Dimas Nurzaky. Keep this copyright notice when you copy or reuse the code.
