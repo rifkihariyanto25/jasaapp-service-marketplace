@@ -36,13 +36,13 @@ export default function Login() {
         {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input type="email" className="input-field" placeholder="email@contoh.com"
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input id="email" autoComplete="email" type="email" className="input-field" placeholder="email@contoh.com"
               value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input type="password" className="input-field" placeholder="••••••••"
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input id="password" autoComplete="current-password" type="password" className="input-field" placeholder="••••••••"
               value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 mt-2">

@@ -33,28 +33,28 @@ export default function Register() {
           <h1 className="text-3xl font-bold text-blue-600">JasaApp</h1>
           <p className="text-gray-500 mt-2">Buat akun baru</p>
         </div>
-        {error && <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+        {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-            <input type="text" className="input-field" placeholder="Nama Anda"
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+            <input id="name" autoComplete="name" type="text" className="input-field" placeholder="Nama Anda"
               value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input type="email" className="input-field" placeholder="email@contoh.com"
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input id="email" autoComplete="email" type="email" className="input-field" placeholder="email@contoh.com"
               value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input type="password" className="input-field" placeholder="Minimal 6 karakter"
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input id="password" autoComplete="new-password" minLength={6} type="password" className="input-field" placeholder="Minimal 6 karakter"
               value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Daftar sebagai</label>
+          <div role="group" aria-labelledby="role-label">
+            <span id="role-label" className="block text-sm font-medium text-gray-700 mb-2">Daftar sebagai</span>
             <div className="grid grid-cols-2 gap-3">
               {['user', 'provider'].map((r) => (
-                <button key={r} type="button" onClick={() => setForm({ ...form, role: r })}
+                <button key={r} type="button" aria-pressed={form.role === r} onClick={() => setForm({ ...form, role: r })}
                   className={`border-2 rounded-lg p-3 text-sm font-medium transition-all ${
                     form.role === r ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                   }`}>

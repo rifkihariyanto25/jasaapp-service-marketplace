@@ -57,7 +57,7 @@ export default function IncomingBookings() {
         return (
           <div key={b.id} className="card">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-800">{b.service?.name}</h3>
+              <h2 className="font-semibold text-gray-800">{b.service?.name}</h2>
               <span className={`badge ${statusColor(b.status)}`}>
                 {b.status}
               </span>

@@ -43,7 +43,8 @@ export default function Home() {
         </p>
         <div className="mt-6 max-w-lg mx-auto">
           <input
-            type="text"
+            type="search"
+            aria-label="Cari jasa"
             className="input-field text-base py-3 px-5 shadow-sm"
             placeholder="Cari jasa..."
             value={search}
@@ -57,6 +58,7 @@ export default function Home() {
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
+            aria-pressed={category === cat}
             onClick={() => setCategory(cat)}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
               category === cat

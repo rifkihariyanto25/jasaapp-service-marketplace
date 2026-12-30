@@ -78,7 +78,7 @@ export default function ServiceDetail() {
         </dl>
 
         {bookingSuccess ? (
-          <div className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-lg text-center">
+          <div role="status" className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-lg text-center">
             ✅ Booking berhasil dibuat! Cek dashboard untuk detail.
           </div>
         ) : (
@@ -96,7 +96,7 @@ export default function ServiceDetail() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-gray-800">Ulasan</h2>
           <div className="flex items-center gap-2">
-            <span className="text-yellow-500 text-xl">★</span>
+            <span aria-hidden="true" className="text-yellow-500 text-xl">★</span>
             <span className="font-bold">{Number(reviews.avg_rating).toFixed(1)}</span>
             <span className="text-gray-400 text-sm">({reviews.total_reviews} ulasan)</span>
           </div>
@@ -110,7 +110,7 @@ export default function ServiceDetail() {
               <div key={r.id} className="border-b border-gray-50 pb-4 last:border-0">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-medium text-gray-700">{r.user?.name}</span>
-                  <div className="flex gap-0.5">
+                  <div className="flex gap-0.5" role="img" aria-label={`${r.rating} dari 5 bintang`}>
                     {[...Array(5)].map((_, i) => (
                       <span key={i} className={i < r.rating ? 'text-yellow-400' : 'text-gray-200'}>★</span>
                     ))}

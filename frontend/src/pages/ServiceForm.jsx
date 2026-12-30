@@ -56,27 +56,27 @@ export default function ServiceForm() {
         </h1>
 
         {error && (
-          <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
+          <div role="alert" className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Jasa</label>
-            <input type="text" className="input-field" placeholder="Contoh: Servis AC" value={form.name}
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Nama Jasa</label>
+            <input id="name" type="text" className="input-field" placeholder="Contoh: Servis AC" value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-            <textarea className="input-field resize-none" rows={3} placeholder="Deskripsikan jasa Anda..."
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+            <textarea id="description" className="input-field resize-none" rows={3} placeholder="Deskripsikan jasa Anda..."
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+          <div role="group" aria-labelledby="category-label">
+            <span id="category-label" className="block text-sm font-medium text-gray-700 mb-2">Kategori</span>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => (
-                <button key={cat} type="button"
+                <button key={cat} type="button" aria-pressed={form.category === cat.toLowerCase()}
                   onClick={() => setForm({ ...form, category: cat.toLowerCase() })}
                   className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                     form.category === cat.toLowerCase()
@@ -92,13 +92,13 @@ export default function ServiceForm() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
-              <input type="number" className="input-field" placeholder="50000" min={0} value={form.price}
+              <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
+              <input id="price" type="number" className="input-field" placeholder="50000" min={0} value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Perkiraan durasi (menit)</label>
-              <input type="number" className="input-field" placeholder="60" min={1} value={form.duration}
+              <label htmlFor="duration" className="block text-sm font-medium text-gray-700 mb-1">Perkiraan durasi (menit)</label>
+              <input id="duration" type="number" className="input-field" placeholder="60" min={1} value={form.duration}
                 onChange={(e) => setForm({ ...form, duration: e.target.value })} required />
             </div>
           </div>

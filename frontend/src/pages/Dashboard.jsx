@@ -130,6 +130,7 @@ export default function Dashboard() {
         {visibleTabs.map((t, i) => (
           <button
             key={t}
+            aria-pressed={tab === i}
             onClick={() => setTab(i)}
             className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
               tab === i
@@ -165,9 +166,9 @@ export default function Dashboard() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-gray-800">
+                          <h2 className="font-semibold text-gray-800">
                             {b.service?.name || "Jasa #" + b.service_id}
-                          </h3>
+                          </h2>
                           <span className={`badge ${statusColor(b.status)}`}>
                             {b.status}
                           </span>
