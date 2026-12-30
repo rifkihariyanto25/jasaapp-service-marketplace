@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { getService } from '../api/services'
 import { getServiceReviews } from '../api/reviews'
 import { useAuth } from '../context/AuthContext'
@@ -13,6 +13,7 @@ export default function ServiceDetail() {
   const [service, setService] = useState(null)
   const [reviews, setReviews] = useState({ reviews: [], avg_rating: 0, total_reviews: 0 })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [showBooking, setShowBooking] = useState(false)
   const [bookingSuccess, setBookingSuccess] = useState(false)
 
@@ -25,6 +26,10 @@ export default function ServiceDetail() {
         ])
         setService(sRes.data.data)
         setReviews(rRes.data.data)
+      } catch (err) {
+        setError(err.response?.status === 404
+          ? 'Jasa ini tidak ditemukan atau sudah dihapus.'
+          : 'Gagal memuat jasa. Periksa koneksi, lalu muat ulang halaman.')
       } finally {
         setLoading(false)
       }
@@ -36,7 +41,10 @@ export default function ServiceDetail() {
     <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Memuat...</div>
   )
   if (!service) return (
-    <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Jasa tidak ditemukan</div>
+    <div className="max-w-3xl mx-auto px-4 py-12 text-center">
+      <p role="alert" className="text-gray-700 mb-6">{error}</p>
+      <Link to="/" className="btn-primary">Lihat daftar jasa</Link>
+    </div>
   )
 
   const handleBookingSuccess = () => {

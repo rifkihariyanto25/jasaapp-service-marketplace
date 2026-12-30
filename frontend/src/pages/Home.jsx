@@ -9,16 +9,18 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('Semua')
   const [search, setSearch] = useState('')
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     const fetchServices = async () => {
       setLoading(true)
+      setError(false)
       try {
         const cat = category === 'Semua' ? '' : category.toLowerCase()
         const res = await getServices(cat)
         setServices(res.data.data || [])
       } catch {
-        setServices([])
+        setError(true)
       } finally {
         setLoading(false)
       }
@@ -83,6 +85,10 @@ export default function Home() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <p role="alert" className="text-center py-20 text-red-700">
+          Gagal memuat jasa. Periksa koneksi, lalu muat ulang halaman.
+        </p>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
           <p className="text-lg">Tidak ada jasa ditemukan</p>

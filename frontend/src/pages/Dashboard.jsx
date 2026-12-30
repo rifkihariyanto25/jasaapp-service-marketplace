@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [bookings, setBookings] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [reviewing, setReviewing] = useState(null);
   const [reviewed, setReviewed] = useState(false);
 
@@ -34,6 +35,9 @@ export default function Dashboard() {
       ]);
       setBookings(bRes.data.data || []);
       setPayments(pRes.data.data || []);
+      setError(false);
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -149,6 +153,10 @@ export default function Dashboard() {
 
       {loading ? (
         <div className="text-center py-12 text-gray-500">Memuat data...</div>
+      ) : error ? (
+        <p role="alert" className="text-center py-12 text-red-700">
+          Gagal memuat data. Periksa koneksi, lalu muat ulang halaman.
+        </p>
       ) : (
         <>
           {/* Tab Bookings */}

@@ -21,7 +21,7 @@ export default function ServiceForm() {
       getService(id).then((res) => {
         const s = res.data.data
         setForm({ name: s.name, description: s.description, category: s.category.toLowerCase(), price: s.price, duration: s.duration, hours: s.hours })
-      })
+      }).catch(() => setError('Gagal memuat jasa. Muat ulang halaman sebelum mengubahnya.'))
     }
   }, [id, isEdit])
 
