@@ -64,14 +64,12 @@ func (s *bookingService) Create(userID uint, input CreateBookingInput) (*models.
 		booking.Duration = service.Duration
 		booking.Price = service.Price
 
-		existing, err := repo.FindActiveNear(booking)
+		existing, err := repo.FindActiveNear(service.UserID, booking)
 		if err != nil {
 			return err
 		}
-		for i := range existing {
-			if booking.Overlaps(&existing[i]) {
-				return errTaken
-			}
+		if booking.FindOverlap(existing) != nil {
+			return errTaken
 		}
 		return repo.Create(booking)
 	})
@@ -114,6 +112,7 @@ func (s *bookingService) UpdateStatus(id uint, userID uint, input UpdateBookingS
 	errNotFound := errors.New("booking tidak ditemukan")
 	errNotAllowed := errors.New("status booking tidak bisa diubah ke pilihan ini")
 	errPaid := errors.New("booking yang sudah lunas tidak bisa dibatalkan")
+	errDouble := errors.New("kamu sudah menerima pesanan lain di jam yang sama")
 
 	err := s.bookingRepo.WithBookingLocked(id, func(repo repository.BookingRepository, booking *models.Booking) error {
 		byProvider := booking.Service.UserID == userID
@@ -122,6 +121,18 @@ func (s *bookingService) UpdateStatus(id uint, userID uint, input UpdateBookingS
 		}
 		if !canChangeStatus(byProvider, booking.Status, status) {
 			return errNotAllowed
+		}
+		// Data lama bisa berisi pesanan yang bertabrakan, jadi dicek lagi saat diterima
+		if status == models.BookingStatusConfirmed {
+			near, err := repo.FindActiveNear(userID, booking)
+			if err != nil {
+				return err
+			}
+			for i := range near {
+				if near[i].ID != id && near[i].Status == models.BookingStatusConfirmed && booking.Overlaps(&near[i]) {
+					return errDouble
+				}
+			}
 		}
 		if status == models.BookingStatusCancelled {
 			if booking.Payment != nil && booking.Payment.Status == models.PaymentStatusSuccess {
@@ -138,7 +149,7 @@ func (s *bookingService) UpdateStatus(id uint, userID uint, input UpdateBookingS
 		return s.bookingRepo.FindByID(id)
 	case errors.Is(err, errNotFound), errors.Is(err, gorm.ErrRecordNotFound):
 		return nil, errNotFound
-	case errors.Is(err, errNotAllowed), errors.Is(err, errPaid):
+	case errors.Is(err, errNotAllowed), errors.Is(err, errPaid), errors.Is(err, errDouble):
 		return nil, err
 	default:
 		return nil, errors.New("gagal mengubah status booking")

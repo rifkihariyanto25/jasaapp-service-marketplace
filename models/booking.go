@@ -54,6 +54,16 @@ func (b *Booking) Overlaps(other *Booking) bool {
 	return b.Start().Before(other.End()) && other.Start().Before(b.End())
 }
 
+// FindOverlap mengembalikan booking lain yang bertabrakan, atau nil.
+func (b *Booking) FindOverlap(others []Booking) *Booking {
+	for i := range others {
+		if others[i].ID != b.ID && b.Overlaps(&others[i]) {
+			return &others[i]
+		}
+	}
+	return nil
+}
+
 // AmountDue memakai harga saat dipesan. Booking lama belum menyimpannya, jadi memakai harga jasa.
 func (b *Booking) AmountDue() float64 {
 	if b.Price > 0 {

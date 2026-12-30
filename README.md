@@ -21,7 +21,7 @@ A web-based service marketplace that connects users with professional service pr
 
 - **Authentication**: Register and log in with JWT, with `user` / `provider` roles
 - **Service Marketplace**: Create, edit, delete, and search services by category
-- **Booking**: Booking system with automatic _double booking_ prevention
+- **Booking**: Booking system that keeps a provider from being booked for two jobs at the same time, across all their services
 - **Review**: 1 to 5 star ratings and comments (only for completed bookings)
 - **Payment**: Transaction records with `pending / success / failed` status
 - **Dashboard**: A central page for bookings, payments, and services
