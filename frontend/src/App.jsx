@@ -8,6 +8,7 @@ import Register from './pages/Register'
 import ServiceDetail from './pages/ServiceDetail'
 import ServiceForm from './pages/ServiceForm'
 import Dashboard from './pages/Dashboard'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="/services/create" element={<ProtectedRoute role="provider"><ServiceForm /></ProtectedRoute>} />
             <Route path="/services/:id/edit" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
       </BrowserRouter>
