@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"fmt"
 	"jasaapp/models"
 	"jasaapp/repository"
 	"jasaapp/utils"
@@ -20,12 +21,17 @@ type UpdateBookingStatusInput struct {
 	Status string `json:"status" binding:"required"`
 }
 
+type UpdateBookingDurationInput struct {
+	Duration int `json:"duration" binding:"required,gt=0,lte=1440"` // menit, paling lama sehari
+}
+
 type BookingService interface {
 	GetSlots(serviceID uint, date string) ([]models.Slot, error)
 	Create(userID uint, input CreateBookingInput) (*models.Booking, error)
 	GetByUser(userID uint) ([]models.Booking, error)
 	GetByProvider(providerID uint) ([]models.Booking, error)
 	UpdateStatus(id uint, userID uint, input UpdateBookingStatusInput) (*models.Booking, error)
+	UpdateDuration(id uint, userID uint, input UpdateBookingDurationInput) (*models.Booking, error)
 }
 
 type bookingService struct {
@@ -192,5 +198,43 @@ func (s *bookingService) UpdateStatus(id uint, userID uint, input UpdateBookingS
 		return nil, err
 	default:
 		return nil, errors.New("gagal mengubah status booking")
+	}
+}
+
+// UpdateDuration dipakai penyedia saat perkiraan lama pengerjaan berubah. Harga tidak ikut berubah.
+func (s *bookingService) UpdateDuration(id uint, userID uint, input UpdateBookingDurationInput) (*models.Booking, error) {
+	var rejected error // alasan yang boleh dibaca pengguna
+	err := s.bookingRepo.WithBookingLocked(id, func(repo repository.BookingRepository, booking *models.Booking) error {
+		if booking.Service.UserID != userID {
+			rejected = errors.New("booking tidak ditemukan")
+			return rejected
+		}
+		if booking.Status != models.BookingStatusPending && booking.Status != models.BookingStatusConfirmed {
+			rejected = errors.New("durasi pesanan yang selesai atau batal tidak bisa diubah")
+			return rejected
+		}
+		// Memendekkan selalu boleh, yang diperiksa hanya perpanjangan
+		if input.Duration > booking.Duration {
+			booking.Duration = input.Duration
+			near, err := repo.FindActiveNear(userID, booking)
+			if err != nil {
+				return err
+			}
+			if other := booking.FindOverlap(near); other != nil {
+				rejected = fmt.Errorf("durasi ini menabrak pesanan lain yang mulai %s WIB", other.Start().Format("02-01-2006 15:04"))
+				return rejected
+			}
+		}
+		return repo.UpdateDuration(id, input.Duration)
+	})
+	switch {
+	case err == nil:
+		return s.bookingRepo.FindByID(id)
+	case rejected != nil:
+		return nil, rejected
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		return nil, errors.New("booking tidak ditemukan")
+	default:
+		return nil, errors.New("gagal mengubah durasi")
 	}
 }

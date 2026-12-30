@@ -84,6 +84,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 		booking.GET("", bookingCtrl.GetMyBookings)
 		booking.GET("/incoming", bookingCtrl.GetIncoming)
 		booking.PUT("/:id/status", bookingCtrl.UpdateStatus)
+		booking.PUT("/:id/duration", bookingCtrl.UpdateDuration)
 	}
 
 	// === Review Routes (protected: POST) ===

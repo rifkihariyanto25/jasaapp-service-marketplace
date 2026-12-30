@@ -171,6 +171,7 @@ The frontend runs at `http://localhost:5173`
 | GET    | `/api/v1/booking`            | JWT  | List my bookings      |
 | GET    | `/api/v1/booking/incoming`   | JWT  | List bookings on my services (provider) |
 | PUT    | `/api/v1/booking/:id/status` | JWT  | Customer: `cancelled`. Provider: `confirmed`, `completed`, `cancelled` |
+| PUT    | `/api/v1/booking/:id/duration` | JWT | Provider changes the estimated duration of an active booking |
 
 ### Review
 

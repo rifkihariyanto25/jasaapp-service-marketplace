@@ -18,6 +18,7 @@ type BookingRepository interface {
 	FindByProviderID(providerID uint) ([]models.Booking, error)
 	FindActiveNear(providerID uint, booking *models.Booking) ([]models.Booking, error)
 	UpdateStatus(id uint, status models.BookingStatus) error
+	UpdateDuration(id uint, minutes int) error
 	FailPendingPayment(bookingID uint) error
 }
 
@@ -130,6 +131,10 @@ func (r *bookingRepository) FindActiveNear(providerID uint, booking *models.Book
 
 func (r *bookingRepository) UpdateStatus(id uint, status models.BookingStatus) error {
 	return r.db.Model(&models.Booking{}).Where("id = ?", id).Update("status", status).Error
+}
+
+func (r *bookingRepository) UpdateDuration(id uint, minutes int) error {
+	return r.db.Model(&models.Booking{}).Where("id = ?", id).Update("duration", minutes).Error
 }
 
 func (r *bookingRepository) FailPendingPayment(bookingID uint) error {

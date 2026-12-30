@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { getIncomingBookings, updateBookingStatus } from "../api/bookings";
+import {
+  getIncomingBookings,
+  updateBookingStatus,
+  updateBookingDuration,
+} from "../api/bookings";
 import { updatePaymentStatus } from "../api/payments";
 import { formatRupiah, formatDate, statusColor } from "../utils/helpers";
 
@@ -68,6 +72,37 @@ export default function IncomingBookings() {
             <p className="text-sm font-medium text-blue-600 mt-1">
               {formatRupiah(b.price || b.service?.price)}
             </p>
+            {active && (
+              <form
+                key={b.duration}
+                className="flex flex-wrap items-center gap-2 mt-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const minutes = Number(e.target.duration.value);
+                  run(() => updateBookingDuration(b.id, minutes));
+                }}
+              >
+                <label
+                  htmlFor={`durasi-${b.id}`}
+                  className="w-full sm:w-auto text-sm text-gray-700"
+                >
+                  Perkiraan durasi (menit)
+                </label>
+                <input
+                  id={`durasi-${b.id}`}
+                  name="duration"
+                  type="number"
+                  min={1}
+                  max={1440}
+                  required
+                  defaultValue={b.duration}
+                  className="input-field !w-24"
+                />
+                <button disabled={busy} className="btn-secondary text-sm">
+                  Simpan durasi
+                </button>
+              </form>
+            )}
             {b.payment && (
               <p className="text-sm text-gray-500 mt-1">
                 Pembayaran:{" "}

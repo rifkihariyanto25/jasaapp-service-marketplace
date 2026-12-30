@@ -115,3 +115,31 @@ func (ctrl *BookingController) UpdateStatus(c *gin.Context) {
 
 	utils.SuccessResponse(c, "Booking status updated successfully", booking)
 }
+
+func (ctrl *BookingController) UpdateDuration(c *gin.Context) {
+	userID, exists := c.Get(middleware.UserIDKey)
+	if !exists {
+		utils.UnauthorizedResponse(c, "Unauthorized")
+		return
+	}
+
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.ValidationErrorResponse(c, "Invalid booking ID")
+		return
+	}
+
+	var input services.UpdateBookingDurationInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		utils.ValidationErrorResponse(c, "durasi harus 1 sampai 1440 menit")
+		return
+	}
+
+	booking, err := ctrl.bookingService.UpdateDuration(uint(id), userID.(uint), input)
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, "Booking duration updated successfully", booking)
+}
