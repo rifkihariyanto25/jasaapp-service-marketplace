@@ -17,12 +17,12 @@ export default function Navbar() {
           JasaApp
         </Link>
 
-        <div className="hidden md:flex items-center gap-6">
-          <Link to="/" className="text-gray-600 hover:text-blue-600 transition-colors">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="hidden md:block text-gray-600 hover:text-blue-600 transition-colors">
             Jasa
           </Link>
           {isAuthenticated && (
-            <Link to="/dashboard" className="text-gray-600 hover:text-blue-600 transition-colors">
+            <Link to="/dashboard" className="py-3 text-gray-600 hover:text-blue-600 transition-colors">
               Dashboard
             </Link>
           )}
@@ -34,7 +34,7 @@ export default function Navbar() {
               <span className="text-sm text-gray-500 hidden md:block">
                 Halo, <span className="font-medium text-gray-700">{user?.name}</span>
               </span>
-              <span className={`badge ${user?.role === 'provider' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+              <span className={`badge hidden md:inline-flex ${user?.role === 'provider' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                 {user?.role}
               </span>
               <button onClick={handleLogout} className="btn-secondary text-sm py-1.5">
