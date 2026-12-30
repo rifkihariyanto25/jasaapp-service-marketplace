@@ -5,6 +5,7 @@ import (
 	"jasaapp/models"
 	"jasaapp/repository"
 	"jasaapp/utils"
+	"strings"
 )
 
 type CreateServiceInput struct {
@@ -40,6 +41,11 @@ type serviceService struct {
 
 func NewServiceService(serviceRepo repository.ServiceRepository) ServiceService {
 	return &serviceService{serviceRepo: serviceRepo}
+}
+
+// normalizeCategory menyamakan huruf supaya "Teknologi" dan "teknologi" menjadi satu kategori.
+func normalizeCategory(category string) string {
+	return strings.ToLower(utils.SanitizeString(category))
 }
 
 // validateHours memastikan jam buka benar dan jasanya sempat dikerjakan minimal di satu hari.
@@ -78,7 +84,7 @@ func (s *serviceService) Create(userID uint, input CreateServiceInput) (*models.
 		UserID:      userID,
 		Name:        utils.SanitizeString(input.Name),
 		Description: utils.SanitizeString(input.Description),
-		Category:    utils.SanitizeString(input.Category),
+		Category:    normalizeCategory(input.Category),
 		Price:       input.Price,
 		Duration:    input.Duration,
 		Hours:       input.Hours,
@@ -123,7 +129,7 @@ func (s *serviceService) Update(id uint, userID uint, input UpdateServiceInput) 
 		service.Description = utils.SanitizeString(input.Description)
 	}
 	if input.Category != "" {
-		service.Category = utils.SanitizeString(input.Category)
+		service.Category = normalizeCategory(input.Category)
 	}
 	if input.Price > 0 {
 		service.Price = input.Price

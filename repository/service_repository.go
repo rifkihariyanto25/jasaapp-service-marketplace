@@ -35,7 +35,7 @@ func (r *serviceRepository) FindAll(category string) ([]models.Service, error) {
 	var services []models.Service
 	query := r.db.Preload("User", models.PublicProfile)
 	if category != "" {
-		query = query.Where("category = ?", category)
+		query = query.Where("LOWER(category) = LOWER(?)", category)
 	}
 	err := query.Find(&services).Error
 	return services, err

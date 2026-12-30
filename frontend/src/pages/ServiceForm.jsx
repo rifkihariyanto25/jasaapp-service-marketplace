@@ -10,7 +10,7 @@ export default function ServiceForm() {
   const isEdit = !!id
   const navigate = useNavigate()
   const [form, setForm] = useState({
-    name: '', description: '', category: 'Teknologi', price: '', duration: 60,
+    name: '', description: '', category: 'teknologi', price: '', duration: 60,
     hours: [1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '08:00', close: '17:00' })),
   })
   const [loading, setLoading] = useState(false)
@@ -20,7 +20,7 @@ export default function ServiceForm() {
     if (isEdit) {
       getService(id).then((res) => {
         const s = res.data.data
-        setForm({ name: s.name, description: s.description, category: s.category, price: s.price, duration: s.duration, hours: s.hours })
+        setForm({ name: s.name, description: s.description, category: s.category.toLowerCase(), price: s.price, duration: s.duration, hours: s.hours })
       })
     }
   }, [id, isEdit])
