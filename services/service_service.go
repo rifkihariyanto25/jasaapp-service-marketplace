@@ -19,7 +19,7 @@ type CreateServiceInput struct {
 
 type UpdateServiceInput struct {
 	Name        string            `json:"name"`
-	Description string            `json:"description"`
+	Description *string           `json:"description"` // nil berarti tidak diubah, kosong berarti dihapus
 	Category    string            `json:"category"`
 	Price       float64           `json:"price"`
 	Duration    int               `json:"duration"`
@@ -125,8 +125,8 @@ func (s *serviceService) Update(id uint, userID uint, input UpdateServiceInput) 
 	if input.Name != "" {
 		service.Name = utils.SanitizeString(input.Name)
 	}
-	if input.Description != "" {
-		service.Description = utils.SanitizeString(input.Description)
+	if input.Description != nil {
+		service.Description = utils.SanitizeString(*input.Description)
 	}
 	if input.Category != "" {
 		service.Category = normalizeCategory(input.Category)
