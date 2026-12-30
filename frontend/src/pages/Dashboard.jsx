@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getMyBookings, updateBookingStatus } from "../api/bookings";
 import { getMyPayments, createPayment } from "../api/payments";
-import { createReview } from "../api/reviews";
 import IncomingBookings from "../components/IncomingBookings";
 import MyServices from "../components/MyServices";
+import ReviewModal from "../components/ReviewModal";
 import { formatRupiah, formatDate, statusColor } from "../utils/helpers";
 
 const TABS = ["Booking Saya", "Pembayaran", "Pesanan Masuk", "Jasa Saya"];
@@ -16,6 +16,8 @@ export default function Dashboard() {
   const [bookings, setBookings] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [reviewing, setReviewing] = useState(null);
+  const [reviewed, setReviewed] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -55,19 +57,6 @@ export default function Dashboard() {
       alert("Pembayaran tercatat, menunggu konfirmasi penyedia.");
     } catch (err) {
       alert(err.response?.data?.message || "Gagal membuat pembayaran");
-    }
-  };
-
-  const handleReview = async (booking) => {
-    const ratingStr = prompt("Rating (1-5):", "5");
-    const rating = Number(ratingStr);
-    if (!ratingStr || rating < 1 || rating > 5) return;
-    const comment = prompt("Komentar:") || "";
-    try {
-      await createReview({ service_id: booking.service_id, rating, comment });
-      alert("Review berhasil dikirim!");
-    } catch (err) {
-      alert(err.response?.data?.message || "Gagal mengirim review");
     }
   };
 
@@ -143,6 +132,15 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {reviewed && (
+        <div
+          role="status"
+          className="bg-green-50 text-green-800 text-sm p-3 rounded-lg mb-4"
+        >
+          Ulasan terkirim. Terima kasih.
+        </div>
+      )}
+
       {loading ? (
         <div className="text-center py-12 text-gray-500">Memuat data...</div>
       ) : (
@@ -205,10 +203,13 @@ export default function Dashboard() {
                         )}
                         {b.status === "completed" && (
                           <button
-                            onClick={() => handleReview(b)}
+                            onClick={() => {
+                              setReviewed(false);
+                              setReviewing(b);
+                            }}
                             className="btn-secondary text-sm"
                           >
-                            Review
+                            Beri ulasan
                           </button>
                         )}
                       </div>
@@ -259,6 +260,17 @@ export default function Dashboard() {
           {tab === 2 && user?.role === "provider" && <IncomingBookings />}
           {tab === 3 && user?.role === "provider" && <MyServices />}
         </>
+      )}
+
+      {reviewing && (
+        <ReviewModal
+          booking={reviewing}
+          onClose={() => setReviewing(null)}
+          onSuccess={() => {
+            setReviewing(null);
+            setReviewed(true);
+          }}
+        />
       )}
     </div>
   );

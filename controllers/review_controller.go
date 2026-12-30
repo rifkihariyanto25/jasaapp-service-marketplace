@@ -41,14 +41,14 @@ func (ctrl *ReviewController) Create(c *gin.Context) {
 	// Cek apakah service ada
 	var service models.Service
 	if err := ctrl.db.First(&service, input.ServiceID).Error; err != nil {
-		utils.NotFoundResponse(c, "Service not found")
+		utils.NotFoundResponse(c, "jasa tidak ditemukan")
 		return
 	}
 
 	// Cek apakah user sudah pernah review service ini
 	var existingReview models.Review
 	if err := ctrl.db.Where("user_id = ? AND service_id = ?", userID, input.ServiceID).First(&existingReview).Error; err == nil {
-		utils.ErrorResponse(c, http.StatusConflict, "You have already reviewed this service")
+		utils.ErrorResponse(c, http.StatusConflict, "kamu sudah memberi ulasan untuk jasa ini")
 		return
 	}
 
@@ -60,7 +60,7 @@ func (ctrl *ReviewController) Create(c *gin.Context) {
 		input.ServiceID,
 		models.BookingStatusCompleted,
 	).First(&completedBooking).Error; err != nil {
-		utils.ErrorResponse(c, http.StatusForbidden, "You can only review services you have completed")
+		utils.ErrorResponse(c, http.StatusForbidden, "ulasan bisa diberikan setelah pesanan selesai")
 		return
 	}
 
@@ -72,7 +72,7 @@ func (ctrl *ReviewController) Create(c *gin.Context) {
 	}
 
 	if err := ctrl.db.Create(&review).Error; err != nil {
-		utils.InternalServerErrorResponse(c, "Failed to create review")
+		utils.InternalServerErrorResponse(c, "gagal mengirim ulasan")
 		return
 	}
 
