@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { createBooking } from '../api/bookings'
+import SlotPicker from './SlotPicker'
 import { todayWIB } from '../utils/helpers'
 
 export default function BookingModal({ service, onClose, onSuccess }) {
   const [form, setForm] = useState({
-    booking_date: '',
+    booking_date: todayWIB(),
     booking_time: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [refresh, setRefresh] = useState(0)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -19,6 +21,8 @@ export default function BookingModal({ service, onClose, onSuccess }) {
       onSuccess()
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal membuat booking')
+      setForm((f) => ({ ...f, booking_time: '' }))
+      setRefresh((n) => n + 1)
     } finally {
       setLoading(false)
     }
@@ -26,7 +30,7 @@ export default function BookingModal({ service, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-xl">
+      <div className="bg-white rounded-2xl w-full max-w-md max-h-full overflow-y-auto shadow-xl">
         <div className="p-6 border-b border-gray-100">
           <h2 className="text-xl font-bold text-gray-800">Booking Jasa</h2>
           <p className="text-gray-500 text-sm mt-1">{service.name}</p>
@@ -42,23 +46,22 @@ export default function BookingModal({ service, onClose, onSuccess }) {
               className="input-field"
               min={todayWIB()}
               value={form.booking_date}
-              onChange={(e) => setForm({ ...form, booking_date: e.target.value })}
+              onChange={(e) => setForm({ booking_date: e.target.value, booking_time: '' })}
               required
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Jam Mulai (WIB)</label>
-            <input
-              type="time"
-              className="input-field"
+          {form.booking_date && (
+            <SlotPicker
+              key={`${form.booking_date}-${refresh}`}
+              serviceId={service.id}
+              date={form.booking_date}
               value={form.booking_time}
-              onChange={(e) => setForm({ ...form, booking_time: e.target.value })}
-              required
+              onChange={(booking_time) => setForm((f) => ({ ...f, booking_time }))}
             />
-          </div>
+          )}
           <div className="bg-blue-50 rounded-lg p-3 text-sm text-blue-700">
             <div className="flex justify-between mb-1">
-              <span>Durasi</span>
+              <span>Perkiraan durasi</span>
               <span className="font-semibold">{service.duration} menit</span>
             </div>
             <div className="flex justify-between">
@@ -68,7 +71,7 @@ export default function BookingModal({ service, onClose, onSuccess }) {
           </div>
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} className="btn-secondary flex-1">Batal</button>
-            <button type="submit" disabled={loading} className="btn-primary flex-1">
+            <button type="submit" disabled={loading || !form.booking_time} className="btn-primary flex-1">
               {loading ? 'Memproses...' : 'Konfirmasi Booking'}
             </button>
           </div>

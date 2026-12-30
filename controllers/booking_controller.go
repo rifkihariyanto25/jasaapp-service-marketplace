@@ -40,6 +40,22 @@ func (ctrl *BookingController) Create(c *gin.Context) {
 	utils.CreatedResponse(c, "Booking created successfully", booking)
 }
 
+func (ctrl *BookingController) GetSlots(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.ValidationErrorResponse(c, "Invalid service ID")
+		return
+	}
+
+	slots, err := ctrl.bookingService.GetSlots(uint(id), c.Query("date"))
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, "Slots retrieved successfully", slots)
+}
+
 func (ctrl *BookingController) GetMyBookings(c *gin.Context) {
 	userID, exists := c.Get(middleware.UserIDKey)
 	if !exists {

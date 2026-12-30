@@ -21,6 +21,7 @@ type UpdateBookingStatusInput struct {
 }
 
 type BookingService interface {
+	GetSlots(serviceID uint, date string) ([]models.Slot, error)
 	Create(userID uint, input CreateBookingInput) (*models.Booking, error)
 	GetByUser(userID uint) ([]models.Booking, error)
 	GetByProvider(providerID uint) ([]models.Booking, error)
@@ -29,19 +30,48 @@ type BookingService interface {
 
 type bookingService struct {
 	bookingRepo repository.BookingRepository
+	serviceRepo repository.ServiceRepository
 }
 
-func NewBookingService(bookingRepo repository.BookingRepository) BookingService {
-	return &bookingService{bookingRepo: bookingRepo}
+func NewBookingService(bookingRepo repository.BookingRepository, serviceRepo repository.ServiceRepository) BookingService {
+	return &bookingService{bookingRepo: bookingRepo, serviceRepo: serviceRepo}
+}
+
+func parseDate(date string) (time.Time, error) {
+	d, err := time.Parse("2006-01-02", date)
+	if err != nil {
+		return d, errors.New("format tanggal tidak valid, gunakan YYYY-MM-DD")
+	}
+	return d, nil
+}
+
+func slotsOn(repo repository.BookingRepository, service *models.Service, date time.Time) ([]models.Slot, error) {
+	taken, err := repo.FindActiveNear(service.UserID, &models.Booking{BookingDate: date, Duration: 24 * 60})
+	if err != nil {
+		return nil, err
+	}
+	return service.Slots(date, taken, time.Now()), nil
+}
+
+func (s *bookingService) GetSlots(serviceID uint, date string) ([]models.Slot, error) {
+	day, err := parseDate(date)
+	if err != nil {
+		return nil, err
+	}
+	service, err := s.serviceRepo.FindByID(serviceID)
+	if err != nil {
+		return nil, errors.New("jasa tidak ditemukan")
+	}
+	return slotsOn(s.bookingRepo, service, day)
 }
 
 func (s *bookingService) Create(userID uint, input CreateBookingInput) (*models.Booking, error) {
 	if !utils.IsValidTime(input.BookingTime) {
 		return nil, errors.New("format jam tidak valid, gunakan HH:MM")
 	}
-	bookingDate, err := time.Parse("2006-01-02", input.BookingDate)
+	bookingDate, err := parseDate(input.BookingDate)
 	if err != nil {
-		return nil, errors.New("format tanggal tidak valid, gunakan YYYY-MM-DD")
+		return nil, err
 	}
 
 	booking := &models.Booking{
@@ -51,10 +81,9 @@ func (s *bookingService) Create(userID uint, input CreateBookingInput) (*models.
 		BookingTime: input.BookingTime,
 		Status:      models.BookingStatusPending,
 	}
-	if booking.Start().Before(time.Now()) {
-		return nil, errors.New("jadwal yang dipilih sudah lewat")
-	}
 
+	errPast := errors.New("jadwal yang dipilih sudah lewat")
+	errClosed := errors.New("jam ini tidak tersedia, pilih jam yang ada di daftar")
 	errTaken := errors.New("jadwal ini sudah dipesan, pilih jam lain")
 	errOwn := errors.New("tidak bisa memesan jasa sendiri")
 	err = s.bookingRepo.WithServiceLocked(input.ServiceID, func(repo repository.BookingRepository, service *models.Service) error {
@@ -64,19 +93,29 @@ func (s *bookingService) Create(userID uint, input CreateBookingInput) (*models.
 		booking.Duration = service.Duration
 		booking.Price = service.Price
 
-		existing, err := repo.FindActiveNear(service.UserID, booking)
+		// Aturan yang sama dengan daftar jam yang dilihat pemesan
+		slots, err := slotsOn(repo, service, bookingDate)
 		if err != nil {
 			return err
 		}
-		if booking.FindOverlap(existing) != nil {
-			return errTaken
+		for _, slot := range slots {
+			if slot.Time != booking.BookingTime {
+				continue
+			}
+			switch slot.Status {
+			case models.SlotPast:
+				return errPast
+			case models.SlotBooked:
+				return errTaken
+			}
+			return repo.Create(booking)
 		}
-		return repo.Create(booking)
+		return errClosed
 	})
 	switch {
 	case err == nil:
 		return booking, nil
-	case errors.Is(err, errTaken), errors.Is(err, errOwn):
+	case errors.Is(err, errTaken), errors.Is(err, errOwn), errors.Is(err, errPast), errors.Is(err, errClosed):
 		return nil, err
 	case errors.Is(err, gorm.ErrRecordNotFound):
 		return nil, errors.New("jasa tidak ditemukan")

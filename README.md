@@ -157,6 +157,7 @@ The frontend runs at `http://localhost:5173`
 | ------ | ---------------------- | ---- | ---------------------------------- |
 | GET    | `/api/v1/services`     | -    | List services, query `?category=`  |
 | GET    | `/api/v1/services/:id` | -    | Service details                    |
+| GET    | `/api/v1/services/:id/slots` | - | Start times on `?date=YYYY-MM-DD`, each `available`, `booked` or `past` |
 | POST   | `/api/v1/services`     | JWT  | Create a service                   |
 | PUT    | `/api/v1/services/:id` | JWT  | Edit a service (owner)             |
 | DELETE | `/api/v1/services/:id` | JWT  | Delete a service (owner, no active bookings) |
@@ -242,7 +243,7 @@ curl -X POST http://localhost:8080/api/v1/booking \
   }'
 ```
 
-Times are in WIB (UTC+7). The duration and price are taken from the service.
+Times are in WIB (UTC+7). The duration and price are taken from the service, and `booking_time` must be an available slot.
 
 ---
 

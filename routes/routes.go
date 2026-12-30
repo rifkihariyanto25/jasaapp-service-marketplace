@@ -33,7 +33,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	// Inisiasi service
 	userSvc := services.NewUserService(userRepo)
 	serviceSvc := services.NewServiceService(serviceRepo)
-	bookingSvc := services.NewBookingService(bookingRepo)
+	bookingSvc := services.NewBookingService(bookingRepo, serviceRepo)
 
 	// Inisiasi controller
 	authCtrl := controllers.NewAuthController(userSvc)
@@ -57,6 +57,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	api.GET("/services", serviceCtrl.GetAll)
 	api.GET("/services/:id", serviceCtrl.GetByID)
 	api.GET("/services/:id/reviews", reviewCtrl.GetByService)
+	api.GET("/services/:id/slots", bookingCtrl.GetSlots)
 
 	// Protected: POST, PUT, DELETE
 	servicesProtected := api.Group("/services")

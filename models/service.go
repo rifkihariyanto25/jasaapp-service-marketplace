@@ -1,6 +1,7 @@
 package models
 
 import (
+	"fmt"
 	"time"
 
 	"gorm.io/gorm"
@@ -32,6 +33,21 @@ type OpenHour struct {
 	Close string `json:"close"`
 }
 
+const slotStep = 30 // menit
+
+type SlotStatus string
+
+const (
+	SlotAvailable SlotStatus = "available"
+	SlotBooked    SlotStatus = "booked"
+	SlotPast      SlotStatus = "past"
+)
+
+type Slot struct {
+	Time   string     `json:"time"`
+	Status SlotStatus `json:"status"`
+}
+
 // DefaultHours dipakai jasa yang belum mengatur jam buka: setiap hari 08:00 sampai 17:00.
 func DefaultHours() []OpenHour {
 	hours := make([]OpenHour, 7)
@@ -53,6 +69,29 @@ func (h OpenHour) Range() (start, end int) {
 		end = 24 * 60
 	}
 	return start, end
+}
+
+// Slots menyusun semua jam mulai pada satu tanggal beserta statusnya.
+// taken berisi booking aktif penyedia di semua jasanya.
+func (s *Service) Slots(date time.Time, taken []Booking, now time.Time) []Slot {
+	slots := []Slot{}
+	for _, h := range s.Hours {
+		if h.Day != int(date.Weekday()) {
+			continue
+		}
+		start, end := h.Range()
+		for m := start; m+s.Duration <= end; m += slotStep {
+			b := Booking{BookingDate: date, BookingTime: fmt.Sprintf("%02d:%02d", m/60, m%60), Duration: s.Duration}
+			status := SlotAvailable
+			if b.Start().Before(now) {
+				status = SlotPast
+			} else if b.FindOverlap(taken) != nil {
+				status = SlotBooked
+			}
+			slots = append(slots, Slot{Time: b.BookingTime, Status: status})
+		}
+	}
+	return slots
 }
 
 // AfterFind mengisi jam buka bawaan untuk jasa lama yang belum mengaturnya.
