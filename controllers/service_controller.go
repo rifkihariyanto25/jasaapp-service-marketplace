@@ -8,6 +8,7 @@ import (
 	"jasaapp/utils"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -108,7 +109,11 @@ func (ctrl *ServiceController) Update(c *gin.Context) {
 			utils.NotFoundResponse(c, err.Error())
 			return
 		}
-		utils.ErrorResponse(c, http.StatusForbidden, err.Error())
+		status := http.StatusBadRequest
+		if strings.HasPrefix(err.Error(), "unauthorized") {
+			status = http.StatusForbidden
+		}
+		utils.ErrorResponse(c, status, err.Error())
 		return
 	}
 

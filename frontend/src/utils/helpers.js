@@ -10,6 +10,12 @@ export const formatDate = (dateStr) =>
 export const todayWIB = () =>
   new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' })
 
+// Urutan tampil Senin sampai Minggu, angka mengikuti Date.getDay() (0 = Minggu)
+export const DAYS = [
+  [1, 'Senin'], [2, 'Selasa'], [3, 'Rabu'], [4, 'Kamis'],
+  [5, 'Jumat'], [6, 'Sabtu'], [0, 'Minggu'],
+]
+
 export const statusColor = (status) => {
   const map = {
     pending:   'bg-yellow-100 text-yellow-700',

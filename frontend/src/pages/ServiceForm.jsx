@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import OpenHours from '../components/OpenHours'
 import { createService, getService, updateService } from '../api/services'
 
 const CATEGORIES = ['Otomotif', 'Teknologi', 'Kebersihan', 'Pendidikan', 'Kesehatan', 'Lainnya']
@@ -10,6 +11,7 @@ export default function ServiceForm() {
   const navigate = useNavigate()
   const [form, setForm] = useState({
     name: '', description: '', category: 'Teknologi', price: '', duration: 60,
+    hours: [1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '08:00', close: '17:00' })),
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -18,13 +20,17 @@ export default function ServiceForm() {
     if (isEdit) {
       getService(id).then((res) => {
         const s = res.data.data
-        setForm({ name: s.name, description: s.description, category: s.category, price: s.price, duration: s.duration })
+        setForm({ name: s.name, description: s.description, category: s.category, price: s.price, duration: s.duration, hours: s.hours })
       })
     }
   }, [id, isEdit])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (form.hours.length === 0) {
+      setError('Pilih minimal satu hari buka')
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -91,11 +97,13 @@ export default function ServiceForm() {
                 onChange={(e) => setForm({ ...form, price: e.target.value })} required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Durasi (menit)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Perkiraan durasi (menit)</label>
               <input type="number" className="input-field" placeholder="60" min={1} value={form.duration}
                 onChange={(e) => setForm({ ...form, duration: e.target.value })} required />
             </div>
           </div>
+
+          <OpenHours hours={form.hours} onChange={(hours) => setForm({ ...form, hours })} />
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">
             {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Jasa'}

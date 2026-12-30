@@ -222,9 +222,12 @@ curl -X POST http://localhost:8080/api/v1/services \
     "description": "Servis AC split dan window unit",
     "category": "teknologi",
     "price": 150000,
-    "duration": 90
+    "duration": 90,
+    "hours": [{ "day": 1, "open": "08:00", "close": "17:00" }]
   }'
 ```
+
+`hours` lists the opening hours in WIB, one entry per day (`0` is Sunday). A `close` of `00:00` means midnight. Without it, the service opens every day from 08:00 to 17:00.
 
 ### Create a Booking
 
@@ -261,7 +264,7 @@ Times are in WIB (UTC+7). The duration and price are taken from the service.
 
 ```
 users          → id, name, email, password, role, created_at
-services       → id, user_id, name, description, category, price, duration
+services       → id, user_id, name, description, category, price, duration, hours (jsonb)
 bookings       → id, user_id, service_id, booking_date, booking_time, duration, price, status
 reviews        → id, user_id, service_id, rating (1-5), comment
 payments       → id, booking_id, amount, status, payment_method

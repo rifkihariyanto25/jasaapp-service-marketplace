@@ -8,19 +8,21 @@ import (
 )
 
 type CreateServiceInput struct {
-	Name        string  `json:"name" binding:"required,min=2,max=150"`
-	Description string  `json:"description"`
-	Category    string  `json:"category" binding:"required"`
-	Price       float64 `json:"price" binding:"required,gt=0"`
-	Duration    int     `json:"duration" binding:"required,gt=0"`
+	Name        string            `json:"name" binding:"required,min=2,max=150"`
+	Description string            `json:"description"`
+	Category    string            `json:"category" binding:"required"`
+	Price       float64           `json:"price" binding:"required,gt=0"`
+	Duration    int               `json:"duration" binding:"required,gt=0"`
+	Hours       []models.OpenHour `json:"hours"`
 }
 
 type UpdateServiceInput struct {
-	Name        string  `json:"name"`
-	Description string  `json:"description"`
-	Category    string  `json:"category"`
-	Price       float64 `json:"price"`
-	Duration    int     `json:"duration"`
+	Name        string            `json:"name"`
+	Description string            `json:"description"`
+	Category    string            `json:"category"`
+	Price       float64           `json:"price"`
+	Duration    int               `json:"duration"`
+	Hours       []models.OpenHour `json:"hours"`
 }
 
 type ServiceService interface {
@@ -40,7 +42,38 @@ func NewServiceService(serviceRepo repository.ServiceRepository) ServiceService 
 	return &serviceService{serviceRepo: serviceRepo}
 }
 
+// validateHours memastikan jam buka benar dan jasanya sempat dikerjakan minimal di satu hari.
+func validateHours(hours []models.OpenHour, duration int) error {
+	seen := map[int]bool{}
+	longest := 0
+	for _, h := range hours {
+		if h.Day < 0 || h.Day > 6 || seen[h.Day] {
+			return errors.New("hari buka tidak valid")
+		}
+		seen[h.Day] = true
+		if !utils.IsValidTime(h.Open) || !utils.IsValidTime(h.Close) {
+			return errors.New("jam buka tidak valid, gunakan HH:MM")
+		}
+		start, end := h.Range()
+		if start >= end {
+			return errors.New("jam tutup harus setelah jam buka")
+		}
+		longest = max(longest, end-start)
+	}
+	if duration > longest {
+		return errors.New("durasi jasa lebih lama dari jam buka")
+	}
+	return nil
+}
+
 func (s *serviceService) Create(userID uint, input CreateServiceInput) (*models.Service, error) {
+	if len(input.Hours) == 0 {
+		input.Hours = models.DefaultHours()
+	}
+	if err := validateHours(input.Hours, input.Duration); err != nil {
+		return nil, err
+	}
+
 	service := &models.Service{
 		UserID:      userID,
 		Name:        utils.SanitizeString(input.Name),
@@ -48,6 +81,7 @@ func (s *serviceService) Create(userID uint, input CreateServiceInput) (*models.
 		Category:    utils.SanitizeString(input.Category),
 		Price:       input.Price,
 		Duration:    input.Duration,
+		Hours:       input.Hours,
 	}
 
 	if err := s.serviceRepo.Create(service); err != nil {
@@ -96,6 +130,12 @@ func (s *serviceService) Update(id uint, userID uint, input UpdateServiceInput) 
 	}
 	if input.Duration > 0 {
 		service.Duration = input.Duration
+	}
+	if len(input.Hours) > 0 {
+		service.Hours = input.Hours
+	}
+	if err := validateHours(service.Hours, service.Duration); err != nil {
+		return nil, err
 	}
 
 	if err := s.serviceRepo.Update(service); err != nil {

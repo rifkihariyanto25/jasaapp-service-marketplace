@@ -4,7 +4,7 @@ import { getService } from '../api/services'
 import { getServiceReviews } from '../api/reviews'
 import { useAuth } from '../context/AuthContext'
 import BookingModal from '../components/BookingModal'
-import { formatRupiah, formatDate, statusColor } from '../utils/helpers'
+import { DAYS, formatRupiah, formatDate, statusColor } from '../utils/helpers'
 
 export default function ServiceDetail() {
   const { id } = useParams()
@@ -63,6 +63,19 @@ export default function ServiceDetail() {
           </div>
         </div>
         <p className="text-gray-700 leading-relaxed mb-6">{service.description}</p>
+
+        <h2 className="font-semibold text-gray-800 mb-2">Jam buka (WIB)</h2>
+        <dl className="text-sm text-gray-600 mb-6 max-w-xs">
+          {DAYS.map(([day, name]) => {
+            const h = service.hours?.find((x) => x.day === day)
+            return (
+              <div key={day} className="flex justify-between py-0.5">
+                <dt>{name}</dt>
+                <dd>{h ? `${h.open} sampai ${h.close === '00:00' ? '24:00' : h.close}` : 'Tutup'}</dd>
+              </div>
+            )
+          })}
+        </dl>
 
         {bookingSuccess ? (
           <div className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-lg text-center">
