@@ -160,7 +160,7 @@ The frontend runs at `http://localhost:5173`
 | GET    | `/api/v1/services`     | -    | List services, query `?category=`  |
 | GET    | `/api/v1/services/:id` | -    | Service details                    |
 | GET    | `/api/v1/services/:id/slots` | - | Start times on `?date=YYYY-MM-DD`, each `available`, `booked` or `past` |
-| POST   | `/api/v1/services`     | JWT  | Create a service                   |
+| POST   | `/api/v1/services`     | JWT  | Create a service (`provider` only) |
 | PUT    | `/api/v1/services/:id` | JWT  | Edit a service (owner)             |
 | DELETE | `/api/v1/services/:id` | JWT  | Delete a service (owner, no active bookings) |
 | GET    | `/api/v1/user/services` | JWT | List my services                   |
@@ -258,7 +258,7 @@ Times are in WIB (UTC+7). The duration and price are taken from the service, and
 | Login       | `/login`             | Public      |
 | Register    | `/register`          | Public      |
 | Service Detail | `/services/:id`      | Public      |
-| Add Service    | `/services/create`   | JWT         |
+| Add Service    | `/services/create`   | JWT (provider) |
 | Edit Service   | `/services/:id/edit` | JWT (owner) |
 | Dashboard   | `/dashboard`         | JWT         |
 

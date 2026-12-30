@@ -20,7 +20,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/services/:id" element={<ServiceDetail />} />
-            <Route path="/services/create" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
+            <Route path="/services/create" element={<ProtectedRoute role="provider"><ServiceForm /></ProtectedRoute>} />
             <Route path="/services/:id/edit" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           </Routes>

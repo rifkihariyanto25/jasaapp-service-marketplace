@@ -3,6 +3,7 @@ package routes
 import (
 	"jasaapp/controllers"
 	"jasaapp/middleware"
+	"jasaapp/models"
 	"jasaapp/repository"
 	"jasaapp/services"
 
@@ -63,7 +64,7 @@ func SetupRoutes(db *gorm.DB) *gin.Engine {
 	servicesProtected := api.Group("/services")
 	servicesProtected.Use(middleware.AuthMiddleware())
 	{
-		servicesProtected.POST("", serviceCtrl.Create)
+		servicesProtected.POST("", middleware.RequireRole(string(models.RoleProvider)), serviceCtrl.Create)
 		servicesProtected.PUT("/:id", serviceCtrl.Update)
 		servicesProtected.DELETE("/:id", serviceCtrl.Delete)
 	}
