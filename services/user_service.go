@@ -5,6 +5,7 @@ import (
 	"jasaapp/models"
 	"jasaapp/repository"
 	"jasaapp/utils"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -44,7 +45,7 @@ func NewUserService(userRepo repository.UserRepository) UserService {
 func (s *userService) Register(input RegisterInput) (*AuthResponse, error) {
 	_, err := s.userRepo.FindByEmail(input.Email)
 	if err == nil {
-		return nil, errors.New("email already registered")
+		return nil, errors.New("email sudah terdaftar")
 	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errors.New("internal server error")
@@ -62,7 +63,7 @@ func (s *userService) Register(input RegisterInput) (*AuthResponse, error) {
 
 	user := &models.User{
 		Name:     utils.SanitizeString(input.Name),
-		Email:    input.Email,
+		Email:    strings.ToLower(input.Email),
 		Password: string(hashedPassword),
 		Role:     role,
 	}

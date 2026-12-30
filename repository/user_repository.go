@@ -4,6 +4,7 @@ import (
 	"jasaapp/models"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type UserRepository interface {
@@ -27,7 +28,10 @@ func (r *userRepository) Create(user *models.User) error {
 
 func (r *userRepository) FindByEmail(email string) (*models.User, error) {
 	var user models.User
-	err := r.db.Where("email = ?", email).First(&user).Error
+	// Akun lama bisa punya email yang hanya beda huruf besar kecil, jadi yang persis sama didahulukan
+	err := r.db.Where("LOWER(email) = LOWER(?)", email).
+		Order(clause.OrderBy{Expression: clause.Expr{SQL: "email = ? DESC, id", Vars: []any{email}}}).
+		Take(&user).Error
 	if err != nil {
 		return nil, err
 	}

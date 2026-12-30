@@ -22,7 +22,7 @@ func PublicProfile(db *gorm.DB) *gorm.DB {
 type User struct {
 	ID        uint           `json:"id" gorm:"primaryKey;autoIncrement"`
 	Name      string         `json:"name" gorm:"type:varchar(100);not null"`
-	Email     string         `json:"email,omitempty" gorm:"type:varchar(150);uniqueIndex;not null"`
+	Email     string         `json:"email,omitempty" gorm:"type:varchar(150);uniqueIndex;index:idx_users_email_lower,expression:LOWER(email);not null"`
 	Password  string         `json:"-" gorm:"not null"`
 	Role      UserRole       `json:"role" gorm:"type:varchar(20);default:'user'"`
 	CreatedAt time.Time      `json:"created_at"`
