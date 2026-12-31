@@ -11,9 +11,9 @@ A web-based service marketplace that connects users with professional service pr
 | Backend     | Go, Gin, GORM                |
 | Database    | PostgreSQL                   |
 | Auth        | JWT (golang-jwt/jwt/v5)      |
-| Frontend    | React 18, Vite, Tailwind CSS |
+| Frontend    | React 19, Vite, Tailwind CSS |
 | HTTP Client | Axios                        |
-| Routing     | React Router DOM v6          |
+| Routing     | React Router DOM v7          |
 
 ---
 
@@ -25,6 +25,7 @@ A web-based service marketplace that connects users with professional service pr
 - **Review**: 1 to 5 star ratings and comments (only for completed bookings)
 - **Payment**: Transaction records with `pending / success / failed` status
 - **Dashboard**: A central page for bookings, payments, and services
+- **Opening hours**: Providers set opening hours per service, and customers pick from the free start times
 
 ---
 
@@ -64,6 +65,7 @@ jasaapp/
 │   └── routes.go
 ├── utils/
 │   ├── jwt.go             # Generate & validate token
+│   ├── login_limiter.go   # Failed login limit
 │   ├── response.go        # Standard JSON response
 │   └── validator.go       # Input helpers
 └── frontend/              # React + Vite SPA
@@ -83,7 +85,7 @@ jasaapp/
 ### Prerequisites
 
 - Go 1.22+
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - PostgreSQL 15+
 
 ### 1. Clone the repository
@@ -127,8 +129,7 @@ CREATE DATABASE jasaapp_db;
 ### 4. Run the backend
 
 ```bash
-go mod tidy
-go run main.go
+go run .
 ```
 
 The server runs at `http://localhost:8080`. Tables are created automatically through AutoMigrate.
@@ -137,11 +138,68 @@ The server runs at `http://localhost:8080`. Tables are created automatically thr
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 The frontend runs at `http://localhost:5173`
+
+---
+
+## Checks
+
+GitHub Actions runs these on every push to `main` and on pull requests:
+
+```bash
+gofmt -l . && go vet ./... && go test ./...
+cd frontend && npm run lint && npm run build
+```
+
+---
+
+## Deployment
+
+The frontend calls the API at `/api/v1` on its own domain, so serve both from one domain. This example uses Nginx on the same server.
+
+1. Build the backend and run it with your process manager. It reads `.env` from the working directory.
+
+   ```bash
+   go build -o jasaapp .
+   GIN_MODE=release ./jasaapp
+   ```
+
+2. Build the frontend and copy `frontend/dist` to the web root, for example `/var/www/jasaapp`.
+
+   ```bash
+   cd frontend && npm ci && npm run build
+   ```
+
+3. Point Nginx at both, then add HTTPS, for example with Certbot.
+
+   ```nginx
+   server {
+       listen 80;
+       server_name example.com;
+       root /var/www/jasaapp;
+
+       location /api/ {
+           proxy_pass http://127.0.0.1:8080;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $remote_addr;
+       }
+
+       location / {
+           try_files $uri /index.html;
+       }
+   }
+   ```
+
+Before going live:
+
+- Use a new `JWT_SECRET` and a strong `DB_PASSWORD`, and never commit `.env`.
+- Block port `8080` from the internet so all traffic goes through Nginx.
+- If Nginx runs on another server, add its IP to `TRUSTED_PROXIES`. Otherwise the login limit sees every visitor as one IP.
+- Back up the database before updating. New columns are added when the server starts.
 
 ---
 
