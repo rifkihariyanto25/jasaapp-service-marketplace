@@ -4,7 +4,7 @@ import { getService } from '../api/services'
 import { getServiceReviews } from '../api/reviews'
 import { useAuth } from '../context/AuthContext'
 import BookingModal from '../components/BookingModal'
-import { DAYS, formatRupiah, formatDate, statusColor } from '../utils/helpers'
+import { DAYS, formatRupiah, formatDate } from '../utils/helpers'
 
 export default function ServiceDetail() {
   const { id } = useParams()
