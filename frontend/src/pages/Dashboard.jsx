@@ -1,7 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getMyBookings, updateBookingStatus } from "../api/bookings";
+import {
+  getIncomingBookings,
+  getMyBookings,
+  updateBookingStatus,
+} from "../api/bookings";
 import { getMyPayments, createPayment } from "../api/payments";
 import IncomingBookings from "../components/IncomingBookings";
 import MyServices from "../components/MyServices";
@@ -18,34 +22,38 @@ const TABS = ["Booking Saya", "Pembayaran", "Pesanan Masuk", "Jasa Saya"];
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [tab, setTab] = useState(0);
+  const isProvider = user?.role === "provider";
+  const [tab, setTab] = useState(isProvider ? 2 : 0);
   const [bookings, setBookings] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [incoming, setIncoming] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reviewing, setReviewing] = useState(null);
   const [reviewed, setReviewed] = useState(false);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [bRes, pRes] = await Promise.all([
+      const [bRes, pRes, iRes] = await Promise.all([
         getMyBookings(),
         getMyPayments(),
+        isProvider ? getIncomingBookings() : null,
       ]);
       setBookings(bRes.data.data || []);
       setPayments(pRes.data.data || []);
+      setIncoming(iRes?.data.data || []);
       setError(false);
     } catch {
       setError(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [isProvider]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const handleCancelBooking = async (id) => {
     if (!confirm("Batalkan booking ini?")) return;
@@ -76,7 +84,9 @@ export default function Dashboard() {
   const canCancel = (b) =>
     ["pending", "confirmed"].includes(b.status) &&
     b.payment?.status !== "success";
-  const visibleTabs = user?.role === "provider" ? TABS : TABS.slice(0, 2);
+  // Penyedia melihat ringkasan pesanan masuk, pelanggan melihat booking miliknya
+  const summary = isProvider ? incoming : bookings;
+  const visibleTabs = isProvider ? TABS : TABS.slice(0, 2);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -97,23 +107,25 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
           {
-            label: "Total Booking",
-            value: bookings.length,
+            label: isProvider ? "Pesanan Masuk" : "Total Booking",
+            value: summary.length,
             color: "text-blue-600",
           },
           {
             label: "Menunggu",
-            value: bookings.filter((b) => b.status === "pending").length,
+            value: summary.filter((b) => b.status === "pending").length,
             color: "text-yellow-600",
           },
           {
             label: "Selesai",
-            value: bookings.filter((b) => b.status === "completed").length,
+            value: summary.filter((b) => b.status === "completed").length,
             color: "text-green-600",
           },
           {
-            label: "Pembayaran",
-            value: payments.length,
+            label: isProvider ? "Lunas" : "Pembayaran",
+            value: isProvider
+              ? incoming.filter((b) => b.payment?.status === "success").length
+              : payments.length,
             color: "text-purple-600",
           },
         ].map((s) => (
@@ -269,8 +281,8 @@ export default function Dashboard() {
           )}
 
           {/* Tab khusus penyedia */}
-          {tab === 2 && user?.role === "provider" && <IncomingBookings />}
-          {tab === 3 && user?.role === "provider" && <MyServices />}
+          {tab === 2 && isProvider && <IncomingBookings onLoad={setIncoming} />}
+          {tab === 3 && isProvider && <MyServices />}
         </>
       )}
 

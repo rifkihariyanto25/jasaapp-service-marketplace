@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   getIncomingBookings,
   updateBookingStatus,
@@ -7,22 +7,29 @@ import {
 import { updatePaymentStatus } from "../api/payments";
 import { formatRupiah, formatDate, statusColor, statusLabel } from "../utils/helpers";
 
-export default function IncomingBookings() {
+export default function IncomingBookings({ onLoad }) {
   const [bookings, setBookings] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
-    getIncomingBookings()
-      .then((res) => {
-        setBookings(res.data.data || []);
-        setError("");
-      })
-      .catch(() => setError("Gagal memuat pesanan. Coba muat ulang halaman."));
+  const load = useCallback(
+    () =>
+      getIncomingBookings()
+        .then((res) => {
+          const list = res.data.data || [];
+          setBookings(list);
+          onLoad(list);
+          setError("");
+        })
+        .catch(() =>
+          setError("Gagal memuat pesanan. Coba muat ulang halaman."),
+        ),
+    [onLoad],
+  );
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   const run = async (action, question) => {
     if (question && !confirm(question)) return;
