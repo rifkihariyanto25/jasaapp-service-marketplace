@@ -29,6 +29,17 @@ func SuccessResponse(c *gin.Context, message string, data interface{}) {
 	})
 }
 
+func PaginatedSuccessResponse(c *gin.Context, message string, data interface{}, total int64, page, limit int) {
+	c.JSON(http.StatusOK, PaginatedResponse{
+		Success: true,
+		Message: message,
+		Data:    data,
+		Total:   total,
+		Page:    page,
+		Limit:   limit,
+	})
+}
+
 func CreatedResponse(c *gin.Context, message string, data interface{}) {
 	c.JSON(http.StatusCreated, Response{
 		Success: true,

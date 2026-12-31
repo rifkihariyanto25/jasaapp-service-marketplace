@@ -21,14 +21,30 @@ func NewServiceController(serviceService services.ServiceService) *ServiceContro
 	return &ServiceController{serviceService: serviceService}
 }
 
+const maxPage = 100000
+
+// queryInt membaca angka 1 sampai highest dari query. Nilai yang tidak valid diganti fallback.
+func queryInt(c *gin.Context, name string, fallback, highest int) int {
+	n, err := strconv.Atoi(c.Query(name))
+	if err != nil || n < 1 {
+		return fallback
+	}
+	return min(n, highest)
+}
+
 func (ctrl *ServiceController) GetAll(c *gin.Context) {
-	category := c.Query("category")
-	serviceList, err := ctrl.serviceService.GetAll(category)
+	filter := repository.ServiceFilter{
+		Category: c.Query("category"),
+		Search:   utils.SanitizeString(c.Query("search")),
+		Page:     queryInt(c, "page", 1, maxPage),
+		Limit:    queryInt(c, "limit", 12, 50),
+	}
+	serviceList, total, err := ctrl.serviceService.GetAll(filter)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, "Failed to fetch services")
 		return
 	}
-	utils.SuccessResponse(c, "Services retrieved successfully", serviceList)
+	utils.PaginatedSuccessResponse(c, "Services retrieved successfully", serviceList, total, filter.Page, filter.Limit)
 }
 
 func (ctrl *ServiceController) GetMine(c *gin.Context) {

@@ -160,7 +160,7 @@ Login allows 5 failed attempts per IP and email every 15 minutes, then answers `
 
 | Method | Endpoint               | Auth | Description                        |
 | ------ | ---------------------- | ---- | ---------------------------------- |
-| GET    | `/api/v1/services`     | -    | List services, query `?category=`  |
+| GET    | `/api/v1/services`     | -    | List services, newest first. Query `category`, `search`, `page`, `limit` (default 12, max 50). The response includes `total` |
 | GET    | `/api/v1/services/:id` | -    | Service details                    |
 | GET    | `/api/v1/services/:id/slots` | - | Start times on `?date=YYYY-MM-DD`, each `available`, `booked` or `past` |
 | POST   | `/api/v1/services`     | JWT  | Create a service (`provider` only) |

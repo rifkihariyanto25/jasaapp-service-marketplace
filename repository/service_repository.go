@@ -10,9 +10,17 @@ import (
 
 var ErrServiceHasActiveBookings = errors.New("jasa masih punya pesanan aktif, selesaikan atau tolak dulu")
 
+// ServiceFilter menyaring dan membagi halaman daftar jasa.
+type ServiceFilter struct {
+	Category string
+	Search   string
+	Page     int
+	Limit    int
+}
+
 type ServiceRepository interface {
 	Create(service *models.Service) error
-	FindAll(category string) ([]models.Service, error)
+	FindAll(filter ServiceFilter) ([]models.Service, int64, error)
 	FindByID(id uint) (*models.Service, error)
 	FindByUserID(userID uint) ([]models.Service, error)
 	Update(service *models.Service) error
@@ -31,14 +39,24 @@ func (r *serviceRepository) Create(service *models.Service) error {
 	return r.db.Create(service).Error
 }
 
-func (r *serviceRepository) FindAll(category string) ([]models.Service, error) {
+func (r *serviceRepository) FindAll(filter ServiceFilter) ([]models.Service, int64, error) {
 	var services []models.Service
-	query := r.db.Preload("User", models.PublicProfile)
-	if category != "" {
-		query = query.Where("LOWER(category) = LOWER(?)", category)
+	var total int64
+	query := r.db.Model(&models.Service{})
+	if filter.Category != "" {
+		query = query.Where("LOWER(category) = LOWER(?)", filter.Category)
 	}
-	err := query.Find(&services).Error
-	return services, err
+	if filter.Search != "" {
+		// strpos mencari teks apa adanya, jadi % dan _ tidak dianggap wildcard
+		query = query.Where("strpos(LOWER(name), LOWER(?)) > 0 OR strpos(LOWER(description), LOWER(?)) > 0", filter.Search, filter.Search)
+	}
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	err := query.Preload("User", models.PublicProfile).
+		Order("id DESC").Offset((filter.Page - 1) * filter.Limit).Limit(filter.Limit).
+		Find(&services).Error
+	return services, total, err
 }
 
 func (r *serviceRepository) FindByID(id uint) (*models.Service, error) {
